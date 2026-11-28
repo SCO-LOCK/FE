@@ -4,7 +4,7 @@ import ErrorMessage from "../ErrorMessage";
 import Input from "./internal/Input";
 import InputArea from "./internal/InputArea";
 
-type SharedInputProp = "id" | "required" | "hasError";
+type SharedInputProp = "id" | "required" | "showErrorBackground";
 
 type InputFieldProps = {
   id?: string;
@@ -12,7 +12,9 @@ type InputFieldProps = {
   required?: boolean;
   hasError?: boolean;
   errorMessage?: string;
+  errorStyle?: "field" | "message";
   className?: string;
+  labelClassName?: string;
 } & (
   | {
       variant?: "input";
@@ -37,13 +39,16 @@ export default function InputField(props: InputFieldProps) {
     required = false,
     hasError = false,
     errorMessage,
+    errorStyle = props.variant === "textarea" ? "message" : "field",
     className = "",
+    labelClassName = "type-body-small-strong",
   } = props;
   const errorId = `${id}-error`;
   const descriptionId = props.inputProps?.["aria-describedby"];
   const describedBy = errorMessage
     ? [descriptionId, errorId].filter(Boolean).join(" ")
     : descriptionId;
+  const ariaInvalid = hasError || Boolean(errorMessage) || props.inputProps?.["aria-invalid"];
   const hasVisibleLabel = Boolean(label?.trim());
   const hasAccessibleName =
     hasVisibleLabel ||
@@ -57,7 +62,8 @@ export default function InputField(props: InputFieldProps) {
     }),
     id,
     required,
-    hasError: hasError || Boolean(errorMessage),
+    showErrorBackground: errorStyle === "field" && (ariaInvalid === true || ariaInvalid === "true"),
+    "aria-invalid": ariaInvalid,
     "aria-describedby": describedBy,
   };
 
@@ -66,7 +72,7 @@ export default function InputField(props: InputFieldProps) {
       {hasVisibleLabel && (
         <label
           htmlFor={id}
-          className="type-body-small-strong flex items-baseline gap-(--gap-xsmall) text-fg-neutral-primary"
+          className={`flex items-baseline gap-(--gap-xsmall) text-fg-neutral-primary ${labelClassName}`}
         >
           {label}
           {required && (
