@@ -3,6 +3,7 @@ import QuestionIcon from "../../../assets/icons/question-icon.svg?react";
 import ActionButton from "../../common/ActionButton";
 import HowToCard from "../../common/HowToCard";
 import IconTextButton from "../../common/IconTextButton";
+import ConfirmModal from "../../common/modal/ConfirmModal";
 import EditableList from "../editables/EditableList";
 import ProjectModal from "./ProjectModal";
 
@@ -17,6 +18,7 @@ export default function ProjectCriteriaModal({
 }: ProjectCriteriaModalProps) {
   const [items, setItems] = useState(initialItems);
   const [isHowToOpen, setIsHowToOpen] = useState(true);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const howToId = useId();
 
@@ -67,13 +69,20 @@ export default function ProjectCriteriaModal({
             items={items}
             onChange={(id, value) =>
               setItems((previous) =>
-                previous.map((item) => (item.id === id ? { ...item, value } : item)),
+                previous.map((item) =>
+                  item.id === id ? { ...item, value } : item,
+                ),
               )
             }
           />
         </div>
         <div className="mt-auto flex shrink-0 justify-end gap-(--gap-large)">
-          <ActionButton size="large" className="h-12" onClick={onClose}>
+          <ActionButton
+            size="large"
+            className="h-12"
+            aria-haspopup="dialog"
+            onClick={() => setIsConfirmOpen(true)}
+          >
             나가기
           </ActionButton>
           <ActionButton
@@ -86,6 +95,14 @@ export default function ProjectCriteriaModal({
           </ActionButton>
         </div>
       </div>
+      <ConfirmModal
+        isOpen={isConfirmOpen}
+        title="제작 기준을 확정하지 않고 나갈까요?"
+        description="분석된 프로젝트 정보는 저장되고, 내 프로젝트 화면에서 제작 기준을 다시 확정할 수 있어요."
+        buttonText="내 프로젝트로"
+        onCancel={() => setIsConfirmOpen(false)}
+        onConfirm={onClose}
+      />
     </ProjectModal>
   );
 }
