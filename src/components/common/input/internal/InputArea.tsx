@@ -65,7 +65,7 @@ export default function InputArea({
     onChange?.(event);
   }
 
-    return (
+  return (
     <div
       data-error={showErrorBackground ? "" : undefined}
       className={`flex h-27 w-full min-w-0 flex-col gap-(--gap-small) rounded-(--radius-small) bg-bg-interactive-weak px-(--padding-xlarge) pt-(--padding-xlarge) pb-(--padding-large) focus-within:bg-bg-interactive-weak-focused data-error:bg-bg-interactive-negative data-error:focus-within:bg-bg-interactive-negative-focused ${className}`}
