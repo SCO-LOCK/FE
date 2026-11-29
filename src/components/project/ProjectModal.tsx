@@ -1,0 +1,251 @@
+import { useId, useLayoutEffect, useRef, useState, type ComponentPropsWithRef } from 'react';
+import { z } from 'zod';
+import UploadIcon from '../../assets/icons/project-upload-icon.svg?react';
+import ActionButton from '../common/ActionButton';
+import { InputField } from '../common/input';
+import Snackbar from '../common/Snackbar';
+import FileItem from './FileItem';
+import {
+  ATTACHMENT_ACCEPT,
+  ATTACHMENT_LIMIT,
+  DESCRIPTION_LIMIT,
+  NAME_LIMIT,
+  projectSubmissionSchema,
+} from './projectFormSchema';
+
+const EMPTY_FIELDS = { projectName: '', clientName: '', description: '' };
+
+export default function ProjectModal({
+  className = '',
+  onClose,
+  ...props
+}: ComponentPropsWithRef<'dialog'>) {
+  const [currentStep, setCurrentStep] = useState<1 | 2>(1);
+  const [fields, setFields] = useState(EMPTY_FIELDS);
+  const [files, setFiles] = useState<File[]>([]);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [showValidationErrors, setShowValidationErrors] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const contentId = useId();
+  const validation = projectSubmissionSchema.safeParse({ ...fields, files });
+  const validationError = validation.success === false ? validation.error : undefined;
+  const fieldErrors = hasSubmitted && validationError ? z.flattenError(validationError).fieldErrors : undefined;
+  const snackbarMessage = showValidationErrors && validationError
+    ? [...new Set(validationError.issues.map((issue) => issue.message))].join('\n')
+    : '';
+
+  useLayoutEffect(() => {
+    if (currentStep === 2) headingRef.current?.focus();
+  }, [currentStep]);
+
+  function addFiles(selectedFiles: FileList | null) {
+    if (!selectedFiles?.length) return;
+
+    const selected = Array.from(selectedFiles);
+    setShowValidationErrors(false);
+    setFiles((previous) => [...previous, ...selected]);
+  }
+
+  return (
+    <dialog
+      {...props}
+      className={`modal-grid ${className}`}
+      onClose={(event) => {
+        setCurrentStep(1);
+        setFields(EMPTY_FIELDS);
+        setFiles([]);
+        setHasSubmitted(false);
+        setShowValidationErrors(false);
+        onClose?.(event);
+      }}
+    >
+      <form
+        noValidate
+        className="modal-grid-content flex flex-col gap-(--gap-3xlarge)"
+        onChange={() => setShowValidationErrors(false)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (currentStep !== 1) return;
+
+          setHasSubmitted(true);
+          if (validationError) {
+            setShowValidationErrors(true);
+            return;
+          }
+
+          setCurrentStep(2);
+        }}
+      >
+        <div className="flex shrink-0 flex-col gap-9">
+          <header className="flex flex-col gap-9">
+            <ol aria-label="프로젝트 생성 단계" className="grid grid-cols-2 gap-(--gap-small)">
+              {[1, 2].map((step) => {
+                const isCurrent = step === currentStep;
+
+                return (
+                  <li
+                    key={step}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    className={`flex flex-col gap-(--gap-small) type-body-large
+                      ${isCurrent ? 'text-fg-accent-informative' : 'text-fg-neutral-deactive'}`}
+                  >
+                    <span>step {step}</span>
+                    <span aria-hidden="true" className="h-(--border-weight-default) bg-current" />
+                  </li>
+                );
+              })}
+            </ol>
+            <h2 ref={headingRef} tabIndex={-1} className="type-heading-primary text-fg-neutral-primary">
+              {currentStep === 1 ? '새 프로젝트 만들기' : '프로젝트 결과'}
+            </h2>
+          </header>
+
+          {currentStep === 1 && (
+            <div className="flex flex-col gap-12">
+              <InputField
+                label="프로젝트명"
+                labelClassName="type-heading-tertiary"
+                required
+                hasError={Boolean(fieldErrors?.projectName)}
+                inputProps={{
+                  name: 'projectName',
+                  placeholder: '프로젝트명을 입력하세요.',
+                  maxLength: NAME_LIMIT,
+                  showCharacterCount: true,
+                  value: fields.projectName,
+                  onChange: (event) => setFields({ ...fields, projectName: event.currentTarget.value }),
+                }}
+              />
+              <InputField
+                label="클라이언트/회사"
+                labelClassName="type-heading-tertiary"
+                hasError={Boolean(fieldErrors?.clientName)}
+                inputProps={{
+                  name: 'clientName',
+                  placeholder: '클라이언트/회사명을 입력하세요.',
+                  maxLength: NAME_LIMIT,
+                  showCharacterCount: true,
+                  value: fields.clientName,
+                  onChange: (event) => setFields({ ...fields, clientName: event.currentTarget.value }),
+                }}
+              />
+
+              <section aria-labelledby={contentId} className="flex flex-col gap-(--gap-medium)">
+                <div className="flex flex-col gap-(--gap-xsmall)">
+                  <h3 id={contentId} className="flex gap-(--gap-xsmall) type-heading-tertiary text-fg-neutral-primary">
+                    프로젝트 내용
+                    <span aria-hidden="true" className="text-fg-accent-notice">*</span>
+                  </h3>
+                  <p className="type-body-medium-soft text-fg-neutral-secondary">
+                    원고, 기획서, 레퍼런스 이미지 등 제작 기준을 파악하는 데 필요한 자료가 있다면 첨부해주세요.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-(--gap-3xlarge)">
+                  <div className="flex flex-col gap-(--gap-medium)">
+                    <div
+                      className="flex min-h-[201px] flex-col items-center justify-center gap-(--gap-large)
+                        rounded-(--radius-small) bg-bg-neutral-weak px-(--padding-xlarge) py-(--padding-large)"
+                      onDragOver={(event) => event.preventDefault()}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        addFiles(event.dataTransfer.files);
+                      }}
+                    >
+                      <p className="text-center type-body-medium-soft text-fg-neutral-placeholder">
+                        첨부할 파일을 끌어다 놓거나,<br />
+                        파일 선택 버튼을 눌러 직접 선택해주세요.
+                      </p>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept={ATTACHMENT_ACCEPT}
+                        multiple
+                        hidden
+                        onChange={(event) => {
+                          addFiles(event.currentTarget.files);
+                          event.currentTarget.value = '';
+                        }}
+                      />
+                      <ActionButton
+                        variant="neutralInverse"
+                        className="h-11"
+                        leftIcon={<UploadIcon aria-hidden="true" />}
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        파일 선택
+                      </ActionButton>
+                    </div>
+
+                    <p role="status" className="flex gap-(--gap-xsmall) type-body-small text-fg-neutral-primary">
+                      <span className={files.length > ATTACHMENT_LIMIT ? 'text-fg-accent-negative' : 'text-fg-accent-positive'}>
+                        {files.length}개
+                      </span>
+                      <span>/ {ATTACHMENT_LIMIT}개</span>
+                    </p>
+                    {files.length > 0 && (
+                      <ul aria-label="선택한 파일" className="flex flex-col gap-(--gap-xsmall)">
+                        {files.map((file, index) => (
+                          <FileItem
+                            key={`${file.name}-${file.lastModified}-${index}`}
+                            file={file}
+                            onRemove={() => {
+                              setShowValidationErrors(false);
+                              setFiles((previous) => previous.filter((_, fileIndex) => fileIndex !== index));
+                            }}
+                          />
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <InputField
+                    variant="textarea"
+                    label="텍스트로 입력하기"
+                    labelClassName="type-action-medium-strong py-[3px]"
+                    hasError={Boolean(fieldErrors?.description)}
+                    errorStyle="field"
+                    inputProps={{
+                      name: 'description',
+                      maxLength: DESCRIPTION_LIMIT,
+                      placeholder: '영상 형식, 스타일, 인물, 제품, 원고, 레퍼런스 등 현재까지 정해진 내용을 자유롭게 입력해주세요.',
+                      className: 'h-30',
+                      value: fields.description,
+                      onChange: (event) => setFields({ ...fields, description: event.currentTarget.value }),
+                    }}
+                  />
+                </div>
+              </section>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-auto flex shrink-0 justify-end gap-(--gap-large)">
+          <ActionButton size="large" className="h-12" onClick={(event) => event.currentTarget.closest('dialog')?.close()}>
+            {currentStep === 1 ? '나가기' : '닫기'}
+          </ActionButton>
+          {currentStep === 1 && (
+            <ActionButton
+              size="large"
+              type="submit"
+              variant="brandInverse"
+              className="h-12"
+            >
+              입력 완료
+            </ActionButton>
+          )}
+        </div>
+      </form>
+      {snackbarMessage && (
+        <div className="pointer-events-none absolute inset-x-(--grid-modal-margin) top-(--grid-modal-margin) z-10 flex justify-end">
+          <Snackbar
+            message={snackbarMessage}
+            onClose={() => setShowValidationErrors(false)}
+            className="pointer-events-auto [&_p]:whitespace-pre-line"
+          />
+        </div>
+      )}
+    </dialog>
+  );
+}

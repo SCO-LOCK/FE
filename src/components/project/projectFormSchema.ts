@@ -15,22 +15,30 @@ function limitedText(limit: number) {
   return z.string().max(limit, `${limit.toLocaleString('ko-KR')}자 이내로 입력해주세요.`);
 }
 
-export const projectAttachmentsSchema = z.array(z.file())
-  .max(ATTACHMENT_LIMIT, `파일은 최대 ${ATTACHMENT_LIMIT}개까지 첨부할 수 있어요.`)
-  .refine(
-    (files) => files.every((file) => ATTACHMENT_EXTENSIONS.some((extension) => file.name.toLowerCase().endsWith(extension))),
-    '지원하지 않는 파일 형식이에요.',
-  )
-  .refine(
-    (files) => files.every((file) => file.size <= FILE_SIZE_LIMIT),
-    '문서 파일은 10MB 이하로 첨부해주세요.',
-  )
-  .refine(
-    (files) => files.reduce((total, file) => total + file.size, 0) <= TOTAL_SIZE_LIMIT,
-    '전체 첨부파일은 30MB 이하로 등록해주세요.',
-  );
+const projectAttachmentsSchema = z.array(z.file()).superRefine((files, ctx) => {
+  if (files.length > ATTACHMENT_LIMIT) {
+    ctx.addIssue({ code: 'custom', message: `파일은 최대 ${ATTACHMENT_LIMIT}개까지 첨부할 수 있어요.` });
+  }
 
-export const projectDraftSchema = z.object({
+  const hasUnsupportedFile = files.some((file) => {
+    const name = file.name.toLowerCase();
+    return !ATTACHMENT_EXTENSIONS.some((extension) => name.endsWith(extension));
+  });
+  if (hasUnsupportedFile) {
+    ctx.addIssue({ code: 'custom', message: '지원하지 않는 파일 형식이에요.' });
+  }
+
+  if (files.some((file) => file.size > FILE_SIZE_LIMIT)) {
+    ctx.addIssue({ code: 'custom', message: '문서 파일은 10MB 이하로 첨부해주세요.' });
+  }
+
+  const totalSize = files.reduce((total, file) => total + file.size, 0);
+  if (totalSize > TOTAL_SIZE_LIMIT) {
+    ctx.addIssue({ code: 'custom', message: '전체 첨부파일은 30MB 이하로 등록해주세요.' });
+  }
+});
+
+const projectDraftSchema = z.object({
   projectName: limitedText(NAME_LIMIT),
   clientName: limitedText(NAME_LIMIT),
   description: limitedText(DESCRIPTION_LIMIT),
