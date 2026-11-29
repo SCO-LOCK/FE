@@ -7,7 +7,6 @@ import {
   getAnalysis,
   startAnalysis,
 } from "../apis/requestAnalysis";
-import ArrowLineIcon from "../assets/icons/ArrowLineIcon";
 import loadingAnimation from "../assets/lottie/loading.json";
 import ActionButton from "../components/common/ActionButton";
 import AnalysisLoadingModal from "../components/common/AnalysisLoadingModal";
@@ -18,11 +17,7 @@ import { parseRouteId, PATHS } from "../routes/paths";
 import type { ClientRequest } from "../types/clientRequest";
 
 const EMPTY_REQUEST_MESSAGE = "클라이언트 요청사항을 입력해주세요.";
-const ANALYSIS_ERROR_MESSAGE =
-  "분석을 요청하지 못했어요. 잠시 후 다시 시도해주세요.";
-const QUERY_ERROR_MESSAGE =
-  "분석 결과를 불러오지 못했어요. 연결을 확인한 뒤 다시 시도해주세요.";
-const ANALYSIS_FAILED_MESSAGE = "AI가 요청 사항을 분석하지 못했어요.";
+const ANALYSIS_ERROR_MESSAGE = "요청을 분석하지 못했어요.";
 const POLLING_INTERVAL_MS = 2500;
 const REQUEST_TEXT_STORAGE_KEY = "requestText";
 const DEFAULT_PROJECT_ID = 1;
@@ -91,7 +86,7 @@ function RequestForm({ projectId }: RequestFormProps) {
         setPollingAnalysisId(null);
 
         if (analysis.status === "FAILED") {
-          setAnalysisError(analysis.message || ANALYSIS_FAILED_MESSAGE);
+          setAnalysisError(ANALYSIS_ERROR_MESSAGE);
           return;
         }
 
@@ -99,13 +94,11 @@ function RequestForm({ projectId }: RequestFormProps) {
           `${PATHS.result}?projectId=${projectId}&analysisId=${analysisId}`,
           { state: { analysis } },
         );
-      } catch (error) {
+      } catch {
         if (signal.aborted) return;
 
         setPollingAnalysisId(null);
-        setAnalysisError(
-          error instanceof ApiError ? error.message : QUERY_ERROR_MESSAGE,
-        );
+        setAnalysisError(ANALYSIS_ERROR_MESSAGE);
       }
     }
 
@@ -186,10 +179,8 @@ function RequestForm({ projectId }: RequestFormProps) {
         if (error.code === "REQUEST404") {
           registeredRequestRef.current = null;
         }
-        setAnalysisError(error.message);
-      } else {
-        setAnalysisError(ANALYSIS_ERROR_MESSAGE);
       }
+      setAnalysisError(ANALYSIS_ERROR_MESSAGE);
     } finally {
       submitControllerRef.current = null;
       if (!controller.signal.aborted) setIsSubmitting(false);
@@ -201,26 +192,14 @@ function RequestForm({ projectId }: RequestFormProps) {
       <AnalysisPageLayout
         currentStep={1}
         projectId={projectId}
-        secondaryAction={
-          <ActionButton
-            size="large"
-            leftIcon={<ArrowLineIcon direction="left" />}
-            onClick={() => {
-              // TODO: 프로젝트 정보 입력 페이지 연결
-            }}
-          >
-            프로젝트 정보 입력
-          </ActionButton>
-        }
         primaryAction={
           <ActionButton
             size="large"
             variant="brandInverse"
-            rightIcon={<ArrowLineIcon />}
             onClick={handleAnalyzeClick}
             disabled={isSubmitting || isPolling || projectId === null}
           >
-            {isSubmitting ? "분석 요청 중" : "AI 분석 결과"}
+            {isSubmitting ? "분석 요청 중" : "AI 분석 결과 확인"}
           </ActionButton>
         }
       >
@@ -229,7 +208,7 @@ function RequestForm({ projectId }: RequestFormProps) {
             id="request-title"
             className="flex gap-(--gap-small) type-heading-secondary text-fg-neutral-primary"
           >
-            클라이언트 요청 사항
+            클라이언트 요청사항
             <span aria-hidden="true" className="text-fg-accent-notice">
               *
             </span>

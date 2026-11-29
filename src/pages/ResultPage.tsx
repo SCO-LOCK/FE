@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../apis/apiClient';
 import { getAnalysis } from '../apis/requestAnalysis';
-import ArrowLineIcon from '../assets/icons/ArrowLineIcon';
 import ActionButton from '../components/common/ActionButton';
 import Snackbar from '../components/common/Snackbar';
 import ReportCard from '../components/report/ReportCard';
@@ -19,14 +18,14 @@ interface AnalysisResultProps {
   analysisId: number;
   projectId: number | null;
   initialAnalysis: Analysis | null;
-  requestPath: string;
+  projectPath: string;
 }
 
 interface AnalysisResultLocationState {
   analysis?: Analysis;
 }
 
-function AnalysisResult({ analysisId, projectId, initialAnalysis, requestPath }: AnalysisResultProps) {
+function AnalysisResult({ analysisId, projectId, initialAnalysis, projectPath }: AnalysisResultProps) {
   const navigate = useNavigate();
   const [fetchedAnalysis, setFetchedAnalysis] = useState<Analysis | null>(null);
   const [queryError, setQueryError] = useState('');
@@ -88,23 +87,13 @@ function AnalysisResult({ analysisId, projectId, initialAnalysis, requestPath }:
       <AnalysisPageLayout
         currentStep={2}
         projectId={projectId}
-        secondaryAction={
-          <ActionButton
-            size="large"
-            leftIcon={<ArrowLineIcon direction="left" />}
-            onClick={() => navigate(requestPath)}
-          >
-            요청 사항 입력
-          </ActionButton>
-        }
         primaryAction={
           <ActionButton
             size="large"
             variant="brandInverse"
-            rightIcon={<ArrowLineIcon />}
-            onClick={() => navigate(PATHS.home)}
+            onClick={() => navigate(projectPath)}
           >
-            홈
+            프로젝트 홈으로
           </ActionButton>
         }
       >
@@ -187,7 +176,7 @@ function AnalysisResult({ analysisId, projectId, initialAnalysis, requestPath }:
           variant={copyFeedback.variant}
           message={
             copyFeedback.variant === 'success'
-              ? '질문이 클립보드에 복사되었어요.'
+              ? '복사되었습니다.'
               : '질문 복사에 실패했어요.'
           }
           onRetry={() => void handleCopy(copyFeedback.content)}
@@ -205,6 +194,7 @@ export default function ResultPage() {
   const projectId = parseRouteId(searchParams.get('projectId'));
   const analysisId = parseRouteId(searchParams.get('analysisId'));
   const requestPath = projectId === null ? PATHS.request : `${PATHS.request}?projectId=${projectId}`;
+  const projectPath = projectId === null ? PATHS.projects : `${PATHS.project}?projectId=${projectId}`;
 
   if (analysisId === null) {
     return <Navigate to={requestPath} replace />;
@@ -219,7 +209,7 @@ export default function ResultPage() {
       analysisId={analysisId}
       projectId={projectId}
       initialAnalysis={initialAnalysis}
-      requestPath={requestPath}
+      projectPath={projectPath}
     />
   );
 }
