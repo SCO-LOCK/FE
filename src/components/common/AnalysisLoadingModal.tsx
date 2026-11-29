@@ -40,12 +40,12 @@ export default function AnalysisLoadingModal({
         event.preventDefault();
         onCancel?.();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-144
-        overflow-y-auto overscroll-contain rounded-[var(--radius-small)] bg-bg-neutral-default
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-140
+        overflow-y-auto overscroll-contain rounded-[var(--radius-medium)] bg-bg-neutral-default
         px-[var(--padding-2xlarge)] py-[var(--padding-3xlarge)] text-center
         focus:outline-none backdrop:bg-bg-neutral-scrim md:px-13"
     >
-      <div className="flex min-h-79 flex-col items-center justify-center gap-[var(--gap-3xlarge)]">
+            <div className="flex min-h-64 flex-col items-center justify-between gap-[var(--gap-3xlarge)] pt-10 pb-4">
         <div className="flex w-full flex-col gap-[var(--gap-small)] wrap-break-word">
           <h2
             id={titleId}
@@ -55,7 +55,7 @@ export default function AnalysisLoadingModal({
           </h2>
           <p
             id={descriptionId}
-            className="type-body-medium text-fg-neutral-secondary"
+            className="type-body-medium-soft text-fg-neutral-secondary"
           >
             현재 제작 기준과 비교해 제작 전 다시 확인해야 할 내용을 찾고 있어요.
           </p>
@@ -67,7 +67,7 @@ export default function AnalysisLoadingModal({
       <IconTextButton
         variant="icon"
         aria-label={cancelLabel}
-        className="absolute top-2 right-2 disabled:pointer-events-none"
+        className="absolute top-3 right-3 disabled:pointer-events-none"
         icon={<CloseIcon aria-hidden="true" />}
         disabled={!onCancel}
         onClick={onCancel}
