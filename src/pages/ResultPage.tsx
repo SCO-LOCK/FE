@@ -17,6 +17,7 @@ const ANALYSIS_FAILED_MESSAGE = 'AI가 요청 사항을 분석하지 못했어�
 
 interface AnalysisResultProps {
   analysisId: number;
+  projectId: number | null;
   initialAnalysis: Analysis | null;
   requestPath: string;
 }
@@ -25,7 +26,7 @@ interface AnalysisResultLocationState {
   analysis?: Analysis;
 }
 
-function AnalysisResult({ analysisId, initialAnalysis, requestPath }: AnalysisResultProps) {
+function AnalysisResult({ analysisId, projectId, initialAnalysis, requestPath }: AnalysisResultProps) {
   const navigate = useNavigate();
   const [fetchedAnalysis, setFetchedAnalysis] = useState<Analysis | null>(null);
   const [queryError, setQueryError] = useState('');
@@ -85,27 +86,26 @@ function AnalysisResult({ analysisId, initialAnalysis, requestPath }: AnalysisRe
   return (
     <>
       <AnalysisPageLayout
-        currentStep={3}
-        title="AI 분석 결과"
-        description="AI가 클라이언트의 요청 사항을 분석해 제작 전 확인해야 할 내용을 정리했어요."
-        actions={
-          <>
-            <ActionButton
-              size="large"
-              leftIcon={<ArrowLineIcon direction="left" />}
-              onClick={() => navigate(requestPath)}
-            >
-              요청 사항 입력
-            </ActionButton>
-            <ActionButton
-              size="large"
-              variant="brandInverse"
-              rightIcon={<ArrowLineIcon />}
-              onClick={() => navigate(PATHS.home)}
-            >
-              홈
-            </ActionButton>
-          </>
+        currentStep={2}
+        projectId={projectId}
+        secondaryAction={
+          <ActionButton
+            size="large"
+            leftIcon={<ArrowLineIcon direction="left" />}
+            onClick={() => navigate(requestPath)}
+          >
+            요청 사항 입력
+          </ActionButton>
+        }
+        primaryAction={
+          <ActionButton
+            size="large"
+            variant="brandInverse"
+            rightIcon={<ArrowLineIcon />}
+            onClick={() => navigate(PATHS.home)}
+          >
+            홈
+          </ActionButton>
         }
       >
         {queryError && (
@@ -217,6 +217,7 @@ export default function ResultPage() {
     <AnalysisResult
       key={analysisId}
       analysisId={analysisId}
+      projectId={projectId}
       initialAnalysis={initialAnalysis}
       requestPath={requestPath}
     />

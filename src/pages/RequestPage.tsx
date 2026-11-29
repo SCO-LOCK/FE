@@ -199,30 +199,29 @@ function RequestForm({ projectId }: RequestFormProps) {
   return (
     <>
       <AnalysisPageLayout
-        currentStep={2}
-        title="요청 사항 입력"
-        description="클라이언트의 요청 사항을 입력하면 제작 전에 다시 확인해야 할 내용을 찾아줘요."
-        actions={
-          <>
-            <ActionButton
-              size="large"
-              leftIcon={<ArrowLineIcon direction="left" />}
-              onClick={() => {
-                // TODO: 프로젝트 정보 입력 페이지 연결
-              }}
-            >
-              프로젝트 정보 입력
-            </ActionButton>
-            <ActionButton
-              size="large"
-              variant="brandInverse"
-              rightIcon={<ArrowLineIcon />}
-              onClick={handleAnalyzeClick}
-              disabled={isSubmitting || isPolling || projectId === null}
-            >
-              {isSubmitting ? "분석 요청 중" : "AI 분석 결과"}
-            </ActionButton>
-          </>
+        currentStep={1}
+        projectId={projectId}
+        secondaryAction={
+          <ActionButton
+            size="large"
+            leftIcon={<ArrowLineIcon direction="left" />}
+            onClick={() => {
+              // TODO: 프로젝트 정보 입력 페이지 연결
+            }}
+          >
+            프로젝트 정보 입력
+          </ActionButton>
+        }
+        primaryAction={
+          <ActionButton
+            size="large"
+            variant="brandInverse"
+            rightIcon={<ArrowLineIcon />}
+            onClick={handleAnalyzeClick}
+            disabled={isSubmitting || isPolling || projectId === null}
+          >
+            {isSubmitting ? "분석 요청 중" : "AI 분석 결과"}
+          </ActionButton>
         }
       >
         <section className="flex flex-col gap-(--gap-large)">

@@ -3,61 +3,60 @@ import { useNavigate } from 'react-router';
 import ArrowLineIcon from '../assets/icons/ArrowLineIcon';
 import IconTextButton from '../components/common/IconTextButton';
 import Stepper from '../components/common/Stepper/Stepper';
+import { PATHS } from '../routes/paths';
 
-const STEPS = ['프로젝트 정보 입력', '요청 사항 입력', 'AI 분석 결과'];
+const STEPS = ['요청사항 입력', 'AI 분석 결과'];
 
 interface AnalysisPageLayoutProps {
-  currentStep: 2 | 3;
-  title: string;
-  description: string;
+  currentStep: 1 | 2;
+  projectId: number | null;
   children: ReactNode;
-  actions: ReactNode;
+  stepperAction?: ReactNode;
+  primaryAction: ReactNode;
+  secondaryAction?: ReactNode;
 }
 
 export default function AnalysisPageLayout({
   currentStep,
-  title,
-  description,
+  projectId,
   children,
-  actions,
+  stepperAction,
+  primaryAction,
+  secondaryAction,
 }: AnalysisPageLayoutProps) {
   const navigate = useNavigate();
+  const projectPath =
+    projectId === null ? PATHS.projects : `${PATHS.project}?projectId=${projectId}`;
 
   return (
-    <main
-      className="page-grid mt-6 flex-1 grid-rows-[auto_auto_1fr] gap-y-(--gap-2xlarge) pb-8
-        md:mt-8 md:pb-12 lg:mt-10 lg:grid-rows-[auto_1fr] lg:gap-y-11 lg:pb-24"
-    >
-      <IconTextButton
-        size="large"
-        icon={<ArrowLineIcon direction="left" />}
-        label="프로젝트명"
-        onClick={() => navigate(-1)}
-        className="col-span-full row-start-1 justify-self-start lg:col-start-4 lg:col-span-9 lg:-ml-2"
-      />
-
-      <aside className="col-span-full row-start-2 self-start lg:col-span-3">
-        <Stepper
-          steps={STEPS}
-          currentStep={currentStep}
-          direction="horizontal"
-          className="flex-wrap lg:-ml-2 lg:flex-col lg:flex-nowrap lg:items-start"
+    <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
+      <div className="col-span-full flex flex-col items-start gap-(--gap-large) lg:col-span-10 lg:col-start-2">
+        {/* TODO: 프로젝트 조회 API 연결 후 실제 프로젝트명 표시 */}
+        <IconTextButton
+          size="large"
+          icon={<ArrowLineIcon direction="left" />}
+          label="프로젝트명"
+          onClick={() => navigate(projectPath)}
+          className="-ml-2"
         />
-      </aside>
 
-      <div className="col-span-full row-start-3 flex min-w-0 flex-col lg:col-span-9 lg:row-start-2">
-        <div className="flex flex-col gap-8 md:gap-10 lg:gap-13">
-          <div className="flex flex-col gap-(--gap-small)">
-            <h1 className="type-heading-primary text-fg-neutral-primary">{title}</h1>
-            <p className="type-body-medium text-fg-neutral-secondary">{description}</p>
-          </div>
-
-          {children}
+        <div className="flex min-h-11 w-full items-center justify-between gap-(--gap-large)">
+          <Stepper
+            steps={STEPS}
+            currentStep={currentStep}
+            direction="horizontal"
+            className="-ml-2 flex-wrap"
+          />
+          {stepperAction}
         </div>
+      </div>
 
-        <div className="mt-auto flex flex-wrap justify-between gap-(--gap-small) pt-8
-          max-md:[&>button]:grow md:pt-12 lg:pt-36">
-          {actions}
+      <div className="col-span-full flex min-w-0 flex-col gap-8 lg:col-span-10 lg:col-start-2">
+        {children}
+
+        <div className="flex flex-wrap items-center gap-(--gap-small)">
+          {secondaryAction}
+          <div className="ml-auto">{primaryAction}</div>
         </div>
       </div>
     </main>
