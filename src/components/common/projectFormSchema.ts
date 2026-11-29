@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+export const NAME_LIMIT = 30;
+export const DESCRIPTION_LIMIT = 2000;
+export const ATTACHMENT_LIMIT = 10;
+
+const ATTACHMENT_EXTENSIONS = ['.txt', '.md', '.pdf'];
+const BYTES_PER_MB = 1024 * 1024;
+const FILE_SIZE_LIMIT = 10 * BYTES_PER_MB;
+const TOTAL_SIZE_LIMIT = 30 * BYTES_PER_MB;
+
+export const ATTACHMENT_ACCEPT = ATTACHMENT_EXTENSIONS.join(',');
+
+function limitedText(limit: number) {
+  return z.string().max(limit, `${limit.toLocaleString('ko-KR')}자 이내로 입력해주세요.`);
+}
+
+export const projectAttachmentsSchema = z.array(z.file())
+  .max(ATTACHMENT_LIMIT, `파일은 최대 ${ATTACHMENT_LIMIT}개까지 첨부할 수 있어요.`)
+  .refine(
+    (files) => files.every((file) => ATTACHMENT_EXTENSIONS.some((extension) => file.name.toLowerCase().endsWith(extension))),
+    '지원하지 않는 파일 형식이에요.',
+  )
+  .refine(
+    (files) => files.every((file) => file.size <= FILE_SIZE_LIMIT),
+    '문서 파일은 10MB 이하로 첨부해주세요.',
+  )
+  .refine(
+    (files) => files.reduce((total, file) => total + file.size, 0) <= TOTAL_SIZE_LIMIT,
+    '전체 첨부파일은 30MB 이하로 등록해주세요.',
+  );
+
+export const projectDraftSchema = z.object({
+  projectName: limitedText(NAME_LIMIT),
+  clientName: limitedText(NAME_LIMIT),
+  description: limitedText(DESCRIPTION_LIMIT),
+  files: projectAttachmentsSchema,
+});
+
+export const projectSubmissionSchema = projectDraftSchema.extend({
+  projectName: z.string()
+    .refine((value) => value.trim().length > 0, '프로젝트명을 입력해주세요.')
+    .pipe(projectDraftSchema.shape.projectName),
+}).refine(
+  ({ description, files }) => description.trim().length > 0 || files.length > 0,
+  '프로젝트 내용을 입력해주세요.',
+);
