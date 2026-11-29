@@ -7,9 +7,12 @@ import {
 } from "react";
 import { z } from "zod";
 import UploadIcon from "../../assets/icons/upload-icon.svg?react";
+import QuestionIcon from "../../assets/icons/question-icon.svg?react";
 import ActionButton from "../common/ActionButton";
 import ConfirmModal from "../common/modal/ConfirmModal";
 import ErrorMessage from "../common/ErrorMessage";
+import HowToCard from "../common/HowToCard";
+import IconTextButton from "../common/IconTextButton";
 import { InputField } from "../common/input";
 import Snackbar from "../common/Snackbar";
 import EditableList from "./editables/EditableList";
@@ -33,6 +36,7 @@ export default function ProjectModal({
 }: ComponentPropsWithRef<"dialog">) {
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isHowToOpen, setIsHowToOpen] = useState(true);
   const [fields, setFields] = useState(EMPTY_FIELDS);
   const [criteria, setCriteria] = useState(MOCK_PROJECT_CRITERIA);
   const [files, setFiles] = useState<File[]>([]);
@@ -41,6 +45,7 @@ export default function ProjectModal({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const contentId = useId();
+  const howToId = useId();
   const contentErrorId = `${contentId}-error`;
   const projectData = { ...fields, files };
   const schema = hasSubmitted ? projectSubmissionSchema : projectDraftSchema;
@@ -75,6 +80,7 @@ export default function ProjectModal({
 
         setCurrentStep(1);
         setIsConfirmOpen(false);
+        setIsHowToOpen(true);
         setFields(EMPTY_FIELDS);
         setCriteria(MOCK_PROJECT_CRITERIA);
         setFiles([]);
@@ -127,14 +133,47 @@ export default function ProjectModal({
                 );
               })}
             </ol>
-            <h2
-              ref={headingRef}
-              tabIndex={-1}
-              className="type-heading-primary text-fg-neutral-primary"
-            >
-              {currentStep === 1 ? "새 프로젝트 만들기" : "제작 기준 확인"}
-            </h2>
+            <div className="flex items-end gap-(--gap-small)">
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="type-heading-primary text-fg-neutral-primary"
+              >
+                {currentStep === 1 ? "새 프로젝트 만들기" : "제작 기준 확인"}
+              </h2>
+              {currentStep === 2 && (
+                <IconTextButton
+                  variant="icon"
+                  aria-label="How to"
+                  aria-expanded={isHowToOpen}
+                  aria-controls={howToId}
+                  className="shrink-0"
+                  icon={
+                    <QuestionIcon
+                      aria-hidden="true"
+                      className={isHowToOpen ? "text-fg-accent-informative" : "text-fg-neutral-deactive"}
+                    />
+                  }
+                  onClick={() => setIsHowToOpen((isOpen) => !isOpen)}
+                />
+              )}
+            </div>
           </header>
+
+          {currentStep === 2 && (
+            <div id={howToId} hidden={!isHowToOpen} className="shrink-0">
+              <HowToCard
+                onClose={() => {
+                  setIsHowToOpen(false);
+                  headingRef.current?.focus();
+                }}
+              >
+                입력해주신 프로젝트 정보를 분석해 AI가 제작 기준을 정리했어요.
+                <br />
+                확정한 제작 기준을 바탕으로 이후 클라이언트의 요청사항을 관리해요.
+              </HowToCard>
+            </div>
+          )}
 
           {currentStep === 1 ? (
             <div className="flex flex-col gap-12">
