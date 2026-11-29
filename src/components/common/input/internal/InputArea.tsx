@@ -1,6 +1,6 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import type { ChangeEvent, ComponentPropsWithRef } from "react";
-import CharacterCount from "./CharacterCount";
+import Count from "./Count";
 
 type InputAreaProps = Omit<
   ComponentPropsWithRef<"textarea">,
@@ -82,7 +82,7 @@ export default function InputArea({
         }
         className="type-input-medium-soft min-h-0 w-full flex-1 resize-none bg-transparent text-fg-neutral-primary placeholder:text-fg-neutral-placeholder placeholder:opacity-100 focus:outline-hidden"
       />
-      <CharacterCount id={countId} count={characterCount} maxLength={maxLength} />
+      <Count id={countId} current={characterCount} max={maxLength} />
     </div>
   );
 }

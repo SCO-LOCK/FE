@@ -1,5 +1,5 @@
 import { useId, type ComponentPropsWithRef } from "react";
-import CharacterCount from "./CharacterCount";
+import Count from "./Count";
 
 type InputProps = Omit<ComponentPropsWithRef<"input">, "children" | "type"> & {
   showErrorBackground?: boolean;
@@ -37,7 +37,7 @@ export default function Input({
         aria-describedby={description}
         className="type-input-medium-soft h-full min-w-0 flex-1 truncate bg-transparent text-fg-neutral-primary placeholder:text-fg-neutral-placeholder placeholder:opacity-100 focus:outline-hidden"
       />
-      {hasCount && <CharacterCount id={countId} count={count} maxLength={maxLength} />}
+      {hasCount && <Count id={countId} current={count} max={maxLength} />}
     </div>
   );
 }
