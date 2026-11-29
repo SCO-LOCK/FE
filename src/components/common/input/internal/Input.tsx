@@ -17,18 +17,22 @@ export default function Input({
   ...props
 }: InputProps) {
   const countId = useId();
-  const count = showCharacterCount && typeof props.value === "string"
-    ? props.value.length
-    : undefined;
+  const count =
+    showCharacterCount && typeof props.value === "string"
+      ? props.value.length
+      : undefined;
   const hasCount = count !== undefined && maxLength !== undefined;
-  const description = hasCount ? [ariaDescribedBy, countId].filter(Boolean).join(" ") : ariaDescribedBy;
+  const description = hasCount
+    ? [ariaDescribedBy, countId].filter(Boolean).join(" ")
+    : ariaDescribedBy;
 
   return (
     <div
       data-error={showErrorBackground ? "" : undefined}
       className={`flex h-(--measurement-52) w-full min-w-0 items-center gap-(--gap-small) rounded-(--radius-small) bg-bg-interactive-weak px-(--padding-medium) focus-within:bg-bg-interactive-weak-focused data-error:bg-bg-interactive-negative data-error:focus-within:bg-bg-interactive-negative-focused ${className}`}
       onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.querySelector("input")?.focus();
+        if (event.target === event.currentTarget)
+          event.currentTarget.querySelector("input")?.focus();
       }}
     >
       <input

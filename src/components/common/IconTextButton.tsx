@@ -1,18 +1,18 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'children'>;
+type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "children">;
 
 interface TextButtonProps extends ButtonProps {
-  variant?: 'text';
-  size?: 'medium' | 'large';
+  variant?: "text";
+  size?: "medium" | "large";
   icon?: ReactNode;
   label: string;
 }
 
 interface IconButtonProps extends ButtonProps {
-  variant: 'icon';
+  variant: "icon";
   icon: ReactNode;
-  'aria-label': string;
+  "aria-label": string;
   size?: never;
   label?: never;
 }
@@ -20,20 +20,20 @@ interface IconButtonProps extends ButtonProps {
 type IconTextButtonProps = TextButtonProps | IconButtonProps;
 
 const SIZE_STYLE = {
-  medium: 'h-10 min-w-10 px-[var(--padding-small)] type-action-medium-strong',
-  large: 'h-11 min-w-11 px-[var(--padding-small)] type-action-xlarge-strong',
+  medium: "h-10 min-w-10 px-[var(--padding-small)] type-action-medium-strong",
+  large: "h-11 min-w-11 px-[var(--padding-small)] type-action-xlarge-strong",
 };
 
 export default function IconTextButton({
-  variant = 'text',
-  size = 'large',
+  variant = "text",
+  size = "large",
   icon,
   label,
-  type = 'button',
-  className = '',
+  type = "button",
+  className = "",
   ...rest
 }: IconTextButtonProps) {
-  const sizeStyle = variant === 'icon' ? SIZE_STYLE.large : SIZE_STYLE[size];
+  const sizeStyle = variant === "icon" ? SIZE_STYLE.large : SIZE_STYLE[size];
 
   return (
     <button
@@ -45,7 +45,9 @@ export default function IconTextButton({
         ${sizeStyle} ${className}`}
       {...rest}
     >
-      {icon && <span className="flex size-6 items-center justify-center">{icon}</span>}
+      {icon && (
+        <span className="flex size-6 items-center justify-center">{icon}</span>
+      )}
       {label}
     </button>
   );

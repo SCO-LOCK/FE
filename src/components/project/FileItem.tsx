@@ -1,8 +1,8 @@
-import SuccessBadge from '../../assets/icons/SuccessBadge';
-import CloseIcon from '../../assets/icons/x-icon.svg?react';
+import SuccessBadge from "../../assets/icons/SuccessBadge";
+import CloseIcon from "../../assets/icons/x-icon.svg?react";
 
 interface FileItemProps {
-  file: Pick<File, 'name' | 'size'>;
+  file: Pick<File, "name" | "size">;
   onRemove: () => void;
 }
 
@@ -13,7 +13,7 @@ function formatFileSize(bytes: number) {
 
   const isMegabyte = bytes >= bytesPerMegabyte;
   const size = bytes / (isMegabyte ? bytesPerMegabyte : bytesPerKilobyte);
-  return `${size.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}${isMegabyte ? 'MB' : 'KB'}`;
+  return `${size.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}${isMegabyte ? "MB" : "KB"}`;
 }
 
 export default function FileItem({ file, onRemove }: FileItemProps) {
@@ -21,7 +21,10 @@ export default function FileItem({ file, onRemove }: FileItemProps) {
     <li className="flex w-full min-w-0 items-center gap-(--gap-small) overflow-hidden rounded-(--radius-small) bg-bg-accent-positive px-(--padding-large) py-(--padding-medium)">
       <SuccessBadge className="shrink-0 [&_path[stroke]]:stroke-fg-neutral-inverse" />
       <div className="flex min-w-0 flex-1 items-center gap-(--gap-small)">
-        <span className="truncate type-body-medium text-fg-neutral-primary" title={file.name}>
+        <span
+          className="truncate type-body-medium text-fg-neutral-primary"
+          title={file.name}
+        >
           {file.name}
         </span>
         <span className="shrink-0 whitespace-nowrap type-body-medium-soft text-fg-neutral-secondary">

@@ -1,7 +1,9 @@
 import type { ComponentPropsWithoutRef } from "react";
 
-interface ProjectCardProps
-  extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
+interface ProjectCardProps extends Omit<
+  ComponentPropsWithoutRef<"button">,
+  "children"
+> {
   name: string;
   company?: string;
   date: string;

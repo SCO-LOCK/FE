@@ -14,6 +14,8 @@ export default function Divider({
   className = "",
 }: DividerProps) {
   return (
-    <hr className={`shrink-0 border-0 bg-border-neutral-subtle ${DIVIDER_TYPE_CLASSES[type]} ${className}`} />
+    <hr
+      className={`shrink-0 border-0 bg-border-neutral-subtle ${DIVIDER_TYPE_CLASSES[type]} ${className}`}
+    />
   );
 }
