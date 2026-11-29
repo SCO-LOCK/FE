@@ -72,16 +72,24 @@ export default function RequestTable({
                   text-left transition-colors duration-100 hover:bg-bg-brand-transparent-hover`}
                 onClick={() => onRowClick?.(row.requestId)}
               >
-                <span className={`${COLUMN.title} type-body-medium text-fg-neutral-primary`}>
+                <span
+                  className={`${COLUMN.title} type-body-medium text-fg-neutral-primary`}
+                >
                   {truncate(row.title)}
                 </span>
-                <span className={`${COLUMN.date} type-body-medium-soft text-fg-neutral-secondary`}>
+                <span
+                  className={`${COLUMN.date} type-body-medium-soft text-fg-neutral-secondary`}
+                >
                   {row.date}
                 </span>
-                <span className={`${COLUMN.time} type-body-medium-soft text-fg-neutral-secondary`}>
+                <span
+                  className={`${COLUMN.time} type-body-medium-soft text-fg-neutral-secondary`}
+                >
                   {row.time}
                 </span>
-                <span className={`${COLUMN.status} type-body-medium-strong ${label.color}`}>
+                <span
+                  className={`${COLUMN.status} type-body-medium-strong ${label.color}`}
+                >
                   {label.text}
                 </span>
               </button>

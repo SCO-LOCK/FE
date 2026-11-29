@@ -11,13 +11,13 @@ export default function Count({
   className = "",
   ...props
 }: CountProps) {
-  const isFull = current >= max;
+  const isOverLimit = current > max;
 
   return (
     <span
       {...props}
-      className={`type-body-xsmall shrink-0 text-right whitespace-nowrap ${
-        isFull ? "text-fg-accent-negative" : "text-fg-neutral-tertiary"
+      className={`pointer-events-none type-body-xsmall shrink-0 text-right whitespace-nowrap ${
+        isOverLimit ? "text-fg-accent-negative" : "text-fg-neutral-tertiary"
       } ${className}`}
     >
       {current.toLocaleString("ko-KR")}/{max.toLocaleString("ko-KR")}

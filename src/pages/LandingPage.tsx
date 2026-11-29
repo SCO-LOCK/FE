@@ -1,19 +1,25 @@
-import { useNavigate } from "react-router";
+import { useState } from "react";
 import ActionButton from "../components/common/ActionButton";
-import { PATHS } from "../routes/paths";
+import ProjectCreateModal from "../components/project/modal/ProjectCreateModal";
+
+const PROJECT_MODAL_TITLE = "새 프로젝트 만들기";
 
 function LandingPage() {
-  const navigate = useNavigate();
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-[var(--gap-medium)] p-4">
       <ActionButton
         variant="neutralInverse"
         size="large"
-        onClick={() => navigate(PATHS.request)}
+        aria-haspopup="dialog"
+        onClick={() => setIsCreateModalOpen(true)}
       >
-        UT용 페이지로 이동하기
+        {PROJECT_MODAL_TITLE}
       </ActionButton>
+      {isCreateModalOpen && (
+        <ProjectCreateModal onClose={() => setIsCreateModalOpen(false)} />
+      )}
     </main>
   );
 }
