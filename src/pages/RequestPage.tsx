@@ -10,7 +10,7 @@ import {
 import ArrowLineIcon from "../assets/icons/ArrowLineIcon";
 import loadingAnimation from "../assets/lottie/loading.json";
 import ActionButton from "../components/common/ActionButton";
-import AnalysisLoadingModal from "../components/common/AnalysisLoadingModal";
+import AnalysisModal from "../components/common/modal/AnalysisModal";
 import { InputField } from "../components/common/input";
 import Snackbar from "../components/common/Snackbar";
 import AnalysisPageLayout from "../layout/AnalysisPageLayout";
@@ -272,7 +272,7 @@ function RequestForm({ projectId }: RequestFormProps) {
           className="fixed top-16 right-(--grid-page-margin) z-10 lg:top-23 lg:right-10"
         />
       )}
-      <AnalysisLoadingModal
+      <AnalysisModal
         isPending={isPolling}
         currentStep={currentStep}
         cancelLabel="분석 대기 닫기"
