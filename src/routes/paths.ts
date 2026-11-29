@@ -1,5 +1,7 @@
 export const PATHS = {
   home: '/',
+  projects: '/projects',
+  project: '/project',
   request: '/request',
   result: '/result',
 };
