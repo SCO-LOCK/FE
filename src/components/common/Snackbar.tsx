@@ -55,7 +55,7 @@ export default function Snackbar({
       {onClose && (
         <div className="flex h-6 shrink-0 items-center">
           <IconTextButton
-            size="large"
+            variant="icon"
             icon={<CloseIcon aria-hidden="true" className="text-fg-neutral-inverse" />}
             aria-label="닫기"
             onClick={onClose}

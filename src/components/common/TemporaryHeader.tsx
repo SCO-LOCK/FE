@@ -33,7 +33,7 @@ export default function TemporaryHeader({
         aria-label="SCOLOCK 홈"
         className="flex h-full shrink-0 items-center rounded-sm pr-[9px] pl-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg-neutral-primary"
       >
-        <img src={scolockLogo} alt="" width={164} height={24} />
+        <img src={scolockLogo} alt="" width={153} height={24} />
       </a>
 
       <div className={`flex shrink-0 items-center gap-1 ${actionsLayout}`}>
