@@ -5,6 +5,7 @@ import ActionButton from '../common/ActionButton';
 import { InputField } from '../common/input';
 import Snackbar from '../common/Snackbar';
 import EditableList from './editables/EditableList';
+import { MOCK_PROJECT_CRITERIA } from './editables/mockProjectCriteria';
 import FileItem from './FileItem';
 import {
   ATTACHMENT_ACCEPT,
@@ -23,6 +24,7 @@ export default function ProjectModal({
 }: ComponentPropsWithRef<'dialog'>) {
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);
   const [fields, setFields] = useState(EMPTY_FIELDS);
+  const [criteria, setCriteria] = useState(MOCK_PROJECT_CRITERIA);
   const [files, setFiles] = useState<File[]>([]);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
@@ -57,6 +59,7 @@ export default function ProjectModal({
       onClose={(event) => {
         setCurrentStep(1);
         setFields(EMPTY_FIELDS);
+        setCriteria(MOCK_PROJECT_CRITERIA);
         setFiles([]);
         setHasSubmitted(false);
         setShowValidationErrors(false);
@@ -80,8 +83,8 @@ export default function ProjectModal({
           setCurrentStep(2);
         }}
       >
-        <div className="flex shrink-0 flex-col gap-9">
-          <header className="flex flex-col gap-9">
+        <div className={`flex flex-col ${currentStep === 1 ? 'shrink-0 gap-9' : 'min-h-0 flex-1 gap-(--gap-large)'}`}>
+          <header className="flex shrink-0 flex-col gap-9">
             <ol aria-label="프로젝트 생성 단계" className="grid grid-cols-2 gap-(--gap-small)">
               {[1, 2].map((step) => {
                 const isCurrent = step === currentStep;
@@ -223,21 +226,19 @@ export default function ProjectModal({
             </div>
           ) : (
             <EditableList
-              items={[
-                { id: 'projectName', label: '프로젝트명', value: fields.projectName },
-                { id: 'clientName', label: '클라이언트/회사', value: fields.clientName },
-                { id: 'description', label: '프로젝트 내용', value: fields.description },
-              ] as const}
-              onChange={(id, value) => setFields((previous) => ({ ...previous, [id]: value }))}
+              items={criteria}
+              onChange={(id, value) => setCriteria((previous) => previous.map((item) => (
+                item.id === id ? { ...item, value } : item
+              )))}
             />
           )}
         </div>
 
         <div className="mt-auto flex shrink-0 justify-end gap-(--gap-large)">
           <ActionButton size="large" className="h-12" onClick={(event) => event.currentTarget.closest('dialog')?.close()}>
-            {currentStep === 1 ? '나가기' : '닫기'}
+            나가기
           </ActionButton>
-          {currentStep === 1 && (
+          {currentStep === 1 ? (
             <ActionButton
               size="large"
               type="submit"
@@ -245,6 +246,10 @@ export default function ProjectModal({
               className="h-12"
             >
               입력 완료
+            </ActionButton>
+          ) : (
+            <ActionButton size="large" variant="brandInverse" className="h-12 disabled:opacity-100!" disabled>
+              제작 기준 확정
             </ActionButton>
           )}
         </div>
