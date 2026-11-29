@@ -65,6 +65,7 @@ export default function AnalysisLoadingModal({
         </div>
       </div>
       <IconTextButton
+        variant="icon"
         aria-label={cancelLabel}
         className="absolute top-2 right-2 disabled:pointer-events-none"
         icon={<CloseIcon aria-hidden="true" />}
