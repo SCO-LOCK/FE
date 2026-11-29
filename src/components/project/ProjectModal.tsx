@@ -4,6 +4,7 @@ import UploadIcon from '../../assets/icons/project-upload-icon.svg?react';
 import ActionButton from '../common/ActionButton';
 import { InputField } from '../common/input';
 import Snackbar from '../common/Snackbar';
+import EditableList from './editables/EditableList';
 import FileItem from './FileItem';
 import {
   ATTACHMENT_ACCEPT,
@@ -31,9 +32,11 @@ export default function ProjectModal({
   const validation = projectSubmissionSchema.safeParse({ ...fields, files });
   const validationError = validation.success === false ? validation.error : undefined;
   const fieldErrors = hasSubmitted && validationError ? z.flattenError(validationError).fieldErrors : undefined;
-  const snackbarMessage = showValidationErrors && validationError
-    ? [...new Set(validationError.issues.map((issue) => issue.message))].join('\n')
-    : '';
+  const snackbarMessage = showValidationErrors
+    ? validationError?.issues.find(({ code, path: [field] }) => (
+      code !== 'too_big' || (field !== 'projectName' && field !== 'clientName')
+    ))?.message
+    : undefined;
 
   useLayoutEffect(() => {
     if (currentStep === 2) headingRef.current?.focus();
@@ -97,11 +100,11 @@ export default function ProjectModal({
               })}
             </ol>
             <h2 ref={headingRef} tabIndex={-1} className="type-heading-primary text-fg-neutral-primary">
-              {currentStep === 1 ? '새 프로젝트 만들기' : '프로젝트 결과'}
+              {currentStep === 1 ? '새 프로젝트 만들기' : '제작 기준 확인'}
             </h2>
           </header>
 
-          {currentStep === 1 && (
+          {currentStep === 1 ? (
             <div className="flex flex-col gap-12">
               <InputField
                 label="프로젝트명"
@@ -218,6 +221,15 @@ export default function ProjectModal({
                 </div>
               </section>
             </div>
+          ) : (
+            <EditableList
+              items={[
+                { id: 'projectName', label: '프로젝트명', value: fields.projectName },
+                { id: 'clientName', label: '클라이언트/회사', value: fields.clientName },
+                { id: 'description', label: '프로젝트 내용', value: fields.description },
+              ] as const}
+              onChange={(id, value) => setFields((previous) => ({ ...previous, [id]: value }))}
+            />
           )}
         </div>
 
@@ -238,11 +250,11 @@ export default function ProjectModal({
         </div>
       </form>
       {snackbarMessage && (
-        <div className="pointer-events-none absolute inset-x-(--grid-modal-margin) top-(--grid-modal-margin) z-10 flex justify-end">
+        <div className="pointer-events-none absolute inset-x-(--measurement-36) top-(--measurement-36) z-10 flex justify-end">
           <Snackbar
             message={snackbarMessage}
             onClose={() => setShowValidationErrors(false)}
-            className="pointer-events-auto [&_p]:whitespace-pre-line"
+            className="pointer-events-auto"
           />
         </div>
       )}
