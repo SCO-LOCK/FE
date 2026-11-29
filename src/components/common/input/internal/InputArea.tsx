@@ -1,5 +1,6 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import type { ChangeEvent, ComponentPropsWithRef } from "react";
+import Count from "./Count";
 
 type InputAreaProps = Omit<
   ComponentPropsWithRef<"textarea">,
@@ -65,7 +66,7 @@ export default function InputArea({
     onChange?.(event);
   }
 
-  return (
+    return (
     <div
       className={`flex h-27 w-full min-w-0 flex-col gap-(--gap-small) rounded-(--radius-small) bg-bg-interactive-weak px-(--padding-xlarge) pt-(--padding-xlarge) pb-(--padding-large) focus-within:bg-bg-interactive-weak-focused ${className}`}
     >
@@ -81,14 +82,9 @@ export default function InputArea({
           ariaDescribedBy ? `${ariaDescribedBy} ${countId}` : countId
         }
         aria-invalid={hasError || ariaInvalid}
-        className="type-input-medium min-h-0 w-full flex-1 resize-none bg-transparent text-fg-neutral-primary placeholder:text-fg-neutral-secondary placeholder:opacity-100 focus:outline-hidden"
+        className="type-input-medium-soft min-h-0 w-full flex-1 resize-none bg-transparent text-fg-neutral-primary placeholder:text-fg-neutral-placeholder placeholder:opacity-100 focus:outline-hidden"
       />
-      <span
-        id={countId}
-        className="type-body-xsmall shrink-0 text-right text-fg-neutral-tertiary"
-      >
-        {characterCount}/{maxLength}
-      </span>
+      <Count id={countId} current={characterCount} max={maxLength} />
     </div>
   );
 }
