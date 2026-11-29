@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type ComponentPropsWithRef } 
 import { z } from 'zod';
 import UploadIcon from '../../assets/icons/project-upload-icon.svg?react';
 import ActionButton from '../common/ActionButton';
+import ErrorMessage from '../common/ErrorMessage';
 import { InputField } from '../common/input';
 import Snackbar from '../common/Snackbar';
 import EditableList from './editables/EditableList';
@@ -12,6 +13,7 @@ import {
   ATTACHMENT_LIMIT,
   DESCRIPTION_LIMIT,
   NAME_LIMIT,
+  projectDraftSchema,
   projectSubmissionSchema,
 } from './projectFormSchema';
 
@@ -31,14 +33,15 @@ export default function ProjectModal({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const contentId = useId();
-  const validation = projectSubmissionSchema.safeParse({ ...fields, files });
-  const validationError = validation.success === false ? validation.error : undefined;
-  const fieldErrors = hasSubmitted && validationError ? z.flattenError(validationError).fieldErrors : undefined;
-  const snackbarMessage = showValidationErrors
-    ? validationError?.issues.find(({ code, path: [field] }) => (
-      code !== 'too_big' || (field !== 'projectName' && field !== 'clientName')
-    ))?.message
-    : undefined;
+  const contentErrorId = `${contentId}-error`;
+  const projectData = { ...fields, files };
+  const schema = hasSubmitted ? projectSubmissionSchema : projectDraftSchema;
+  const validation = schema.safeParse(projectData);
+  const errors = validation.success === false ? z.flattenError(validation.error) : undefined;
+  const fieldErrors = errors?.fieldErrors;
+  const contentError = errors?.formErrors[0];
+  const errorStyle = hasSubmitted ? 'field' : 'message';
+  const snackbarMessage = showValidationErrors ? fieldErrors?.files?.[0] : undefined;
 
   useLayoutEffect(() => {
     if (currentStep === 2) headingRef.current?.focus();
@@ -75,7 +78,7 @@ export default function ProjectModal({
           if (currentStep !== 1) return;
 
           setHasSubmitted(true);
-          if (validationError) {
+          if (!projectSubmissionSchema.safeParse(projectData).success) {
             setShowValidationErrors(true);
             return;
           }
@@ -113,7 +116,8 @@ export default function ProjectModal({
                 label="프로젝트명"
                 labelClassName="type-heading-tertiary"
                 required
-                hasError={Boolean(fieldErrors?.projectName)}
+                errorMessage={fieldErrors?.projectName?.[0]}
+                errorStyle={errorStyle}
                 inputProps={{
                   name: 'projectName',
                   placeholder: '프로젝트명을 입력하세요.',
@@ -126,7 +130,8 @@ export default function ProjectModal({
               <InputField
                 label="클라이언트/회사"
                 labelClassName="type-heading-tertiary"
-                hasError={Boolean(fieldErrors?.clientName)}
+                errorMessage={fieldErrors?.clientName?.[0]}
+                errorStyle={errorStyle}
                 inputProps={{
                   name: 'clientName',
                   placeholder: '클라이언트/회사명을 입력하세요.',
@@ -137,7 +142,11 @@ export default function ProjectModal({
                 }}
               />
 
-              <section aria-labelledby={contentId} className="flex flex-col gap-(--gap-medium)">
+              <section
+                aria-labelledby={contentId}
+                aria-describedby={contentError ? contentErrorId : undefined}
+                className="flex flex-col gap-(--gap-medium)"
+              >
                 <div className="flex flex-col gap-(--gap-xsmall)">
                   <h3 id={contentId} className="flex gap-(--gap-xsmall) type-heading-tertiary text-fg-neutral-primary">
                     프로젝트 내용
@@ -146,6 +155,7 @@ export default function ProjectModal({
                   <p className="type-body-medium-soft text-fg-neutral-secondary">
                     원고, 기획서, 레퍼런스 이미지 등 제작 기준을 파악하는 데 필요한 자료가 있다면 첨부해주세요.
                   </p>
+                  {contentError && <ErrorMessage id={contentErrorId} message={contentError} />}
                 </div>
 
                 <div className="flex flex-col gap-(--gap-3xlarge)">
@@ -210,8 +220,8 @@ export default function ProjectModal({
                     variant="textarea"
                     label="텍스트로 입력하기"
                     labelClassName="type-action-medium-strong py-[3px]"
-                    hasError={Boolean(fieldErrors?.description)}
-                    errorStyle="field"
+                    errorMessage={fieldErrors?.description?.[0]}
+                    errorStyle={errorStyle}
                     inputProps={{
                       name: 'description',
                       maxLength: DESCRIPTION_LIMIT,

@@ -38,7 +38,7 @@ const projectAttachmentsSchema = z.array(z.file()).superRefine((files, ctx) => {
   }
 });
 
-const projectDraftSchema = z.object({
+export const projectDraftSchema = z.object({
   projectName: limitedText(NAME_LIMIT),
   clientName: limitedText(NAME_LIMIT),
   description: limitedText(DESCRIPTION_LIMIT),
