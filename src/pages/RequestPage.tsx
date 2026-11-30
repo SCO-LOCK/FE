@@ -1,5 +1,5 @@
 import { Lottie } from "lottie-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ApiError } from "../apis/apiClient";
 import {
@@ -8,8 +8,11 @@ import {
   startAnalysis,
 } from "../apis/requestAnalysis";
 import loadingAnimation from "../assets/lottie/loading.json";
+import QuestionIcon from "../assets/icons/question-icon.svg?react";
 import ActionButton from "../components/common/ActionButton";
 import AnalysisModal from "../components/common/modal/AnalysisModal";
+import HowToCard from "../components/common/HowToCard";
+import IconTextButton from "../components/common/IconTextButton";
 import { InputField } from "../components/common/input";
 import Snackbar from "../components/common/Snackbar";
 import usePolling from "../hooks/usePolling";
@@ -51,6 +54,9 @@ function RequestForm({ projectId }: RequestFormProps) {
   );
   const [currentStep, setCurrentStep] = useState<string | null>(null);
   const isPolling = pollingAnalysisId !== null;
+  const [isHowToOpen, setIsHowToOpen] = useState(true);
+  const howToId = useId();
+  const howToToggleId = useId();
 
   useEffect(() => () => submitControllerRef.current?.abort(), []);
 
@@ -162,6 +168,39 @@ function RequestForm({ projectId }: RequestFormProps) {
       <AnalysisPageLayout
         currentStep={1}
         projectId={projectId}
+        stepperAction={
+          <IconTextButton
+            id={howToToggleId}
+            variant="icon"
+            aria-label="How to"
+            aria-expanded={isHowToOpen}
+            aria-controls={howToId}
+            icon={
+              <QuestionIcon
+                aria-hidden="true"
+                className={
+                  isHowToOpen
+                    ? "text-fg-accent-informative"
+                    : "text-fg-neutral-deactive"
+                }
+              />
+            }
+            onClick={() => setIsHowToOpen((isOpen) => !isOpen)}
+          />
+        }
+        guide={
+          <div id={howToId} hidden={!isHowToOpen} className="w-full">
+            <HowToCard
+              onClose={() => {
+                setIsHowToOpen(false);
+                document.getElementById(howToToggleId)?.focus();
+              }}
+            >
+              클라이언트의 요청사항을 입력하면 재작업이 발생할 수 있는 지점을
+              찾아드려요.
+            </HowToCard>
+          </div>
+        }
         primaryAction={
           <ActionButton
             size="large"

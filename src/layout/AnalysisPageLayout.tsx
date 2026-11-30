@@ -12,6 +12,7 @@ interface AnalysisPageLayoutProps {
   projectId: number | null;
   children: ReactNode;
   stepperAction?: ReactNode;
+  guide?: ReactNode;
   primaryAction: ReactNode;
   secondaryAction?: ReactNode;
 }
@@ -21,6 +22,7 @@ export default function AnalysisPageLayout({
   projectId,
   children,
   stepperAction,
+  guide,
   primaryAction,
   secondaryAction,
 }: AnalysisPageLayoutProps) {
@@ -40,7 +42,7 @@ export default function AnalysisPageLayout({
           className="-ml-2"
         />
 
-        <div className="flex min-h-11 w-full items-center justify-between gap-(--gap-large)">
+        <div className="flex min-h-11 w-full items-center justify-between gap-(--gap-large) pr-1">
           <Stepper
             steps={STEPS}
             currentStep={currentStep}
@@ -49,6 +51,8 @@ export default function AnalysisPageLayout({
           />
           {stepperAction}
         </div>
+
+        {guide}
       </div>
 
       <div className="col-span-full flex min-w-0 flex-col gap-8 lg:col-span-10 lg:col-start-2">
