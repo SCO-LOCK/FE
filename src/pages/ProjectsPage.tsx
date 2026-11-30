@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import PlusIcon from "../assets/icons/plus-icon.svg?react";
 import ActionButton from "../components/common/ActionButton";
+import ProjectCreateModal from "../components/project/modal/ProjectCreateModal";
 import ProjectCard from "../components/common/ProjectCard";
 import { MOCK_PROJECTS } from "../mocks/projects";
 import { PATHS } from "../routes/paths";
@@ -8,6 +10,7 @@ import { formatDateTime } from "../utils/formatDate";
 
 export default function ProjectsPage() {
   const navigate = useNavigate();
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   // TODO: 프로젝트 목록 API 연결 후 교체
   const projects = MOCK_PROJECTS;
 
@@ -20,11 +23,12 @@ export default function ProjectsPage() {
             프로젝트 정보를 입력하고 클라이언트 요청사항을 관리해보세요.
           </p>
         </div>
-        {/* TODO: 새 프로젝트 만들기 모달(#25) 연결 */}
         <ActionButton
           size="large"
           variant="brandInverse"
           rightIcon={<PlusIcon aria-hidden="true" />}
+          aria-haspopup="dialog"
+          onClick={() => setIsCreateModalOpen(true)}
         >
           새 프로젝트 만들기
         </ActionButton>
@@ -53,6 +57,9 @@ export default function ProjectsPage() {
             </li>
           ))}
         </ul>
+      )}
+      {isCreateModalOpen && (
+        <ProjectCreateModal onClose={() => setIsCreateModalOpen(false)} />
       )}
     </main>
   );
