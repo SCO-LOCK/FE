@@ -22,6 +22,8 @@ import type { ClientRequest } from "../types/clientRequest";
 
 const EMPTY_REQUEST_MESSAGE = "클라이언트 요청사항을 입력해주세요.";
 const ANALYSIS_ERROR_MESSAGE = "요청을 분석하지 못했어요.";
+const REQUEST_TEXT_LIMIT = 2000;
+const REQUEST_TEXT_LIMIT_MESSAGE = `${REQUEST_TEXT_LIMIT.toLocaleString("ko-KR")}자 이내로 입력해주세요.`;
 const POLLING_INTERVAL_MS = 2500;
 const REQUEST_TEXT_STORAGE_KEY = "requestText";
 const DEFAULT_PROJECT_ID = 1;
@@ -54,6 +56,7 @@ function RequestForm({ projectId }: RequestFormProps) {
   );
   const [currentStep, setCurrentStep] = useState<string | null>(null);
   const isPolling = pollingAnalysisId !== null;
+  const isOverLimit = requestText.length > REQUEST_TEXT_LIMIT;
   const [isHowToOpen, setIsHowToOpen] = useState(true);
   const howToId = useId();
   const howToToggleId = useId();
@@ -99,6 +102,8 @@ function RequestForm({ projectId }: RequestFormProps) {
       setErrorMessage(EMPTY_REQUEST_MESSAGE);
       return;
     }
+
+    if (isOverLimit) return;
 
     const controller = new AbortController();
     submitControllerRef.current = controller;
@@ -226,7 +231,7 @@ function RequestForm({ projectId }: RequestFormProps) {
           <InputField
             variant="textarea"
             required
-            errorMessage={errorMessage}
+            errorMessage={isOverLimit ? REQUEST_TEXT_LIMIT_MESSAGE : errorMessage}
             inputProps={{
               "aria-labelledby": "request-title",
               placeholder: "클라이언트에게 받은 요청을 그대로 입력해주세요.",
