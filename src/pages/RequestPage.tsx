@@ -1,6 +1,6 @@
 import { Lottie } from "lottie-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { ApiError } from "../apis/apiClient";
 import {
   createClientRequest,
@@ -26,20 +26,16 @@ const REQUEST_TEXT_LIMIT = 2000;
 const REQUEST_TEXT_LIMIT_MESSAGE = `${REQUEST_TEXT_LIMIT.toLocaleString("ko-KR")}자 이내로 입력해주세요.`;
 const POLLING_INTERVAL_MS = 2500;
 const REQUEST_TEXT_STORAGE_KEY = "requestText";
-const DEFAULT_PROJECT_ID = 1;
 
 type RegisteredRequest = Pick<ClientRequest, "requestId" | "requestText">;
 
 interface RequestFormProps {
-  projectId: number | null;
+  projectId: number;
 }
 
 function RequestForm({ projectId }: RequestFormProps) {
   const navigate = useNavigate();
-  const storageKey =
-    projectId === null
-      ? REQUEST_TEXT_STORAGE_KEY
-      : `${REQUEST_TEXT_STORAGE_KEY}:${projectId}`;
+  const storageKey = `${REQUEST_TEXT_STORAGE_KEY}:${projectId}`;
   const analysisIdStorageKey = `analysisId:${projectId}`;
   const submitControllerRef = useRef<AbortController | null>(null);
   const registeredRequestRef = useRef<RegisteredRequest | null>(null);
@@ -50,9 +46,7 @@ function RequestForm({ projectId }: RequestFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [analysisError, setAnalysisError] = useState("");
   const [pollingAnalysisId, setPollingAnalysisId] = useState(() =>
-    projectId === null
-      ? null
-      : parseRouteId(sessionStorage.getItem(analysisIdStorageKey)),
+    parseRouteId(sessionStorage.getItem(analysisIdStorageKey)),
   );
   const [currentStep, setCurrentStep] = useState<string | null>(null);
   const isPolling = pollingAnalysisId !== null;
@@ -64,7 +58,7 @@ function RequestForm({ projectId }: RequestFormProps) {
   useEffect(() => () => submitControllerRef.current?.abort(), []);
 
   const stopPolling = usePolling({
-    key: projectId === null ? null : pollingAnalysisId,
+    key: pollingAnalysisId,
     intervalMs: POLLING_INTERVAL_MS,
     request: getAnalysis,
     shouldContinue: ({ status }) =>
@@ -96,7 +90,7 @@ function RequestForm({ projectId }: RequestFormProps) {
   }
 
   const handleAnalyzeClick = async () => {
-    if (projectId === null || submitControllerRef.current || isPolling) return;
+    if (submitControllerRef.current || isPolling) return;
 
     if (requestText.trim() === "") {
       setErrorMessage(EMPTY_REQUEST_MESSAGE);
@@ -211,7 +205,7 @@ function RequestForm({ projectId }: RequestFormProps) {
             size="large"
             variant="brandInverse"
             onClick={handleAnalyzeClick}
-            disabled={isSubmitting || isPolling || projectId === null}
+            disabled={isSubmitting || isPolling}
           >
             {isSubmitting ? "분석 요청 중" : "AI 분석 결과 확인"}
           </ActionButton>
@@ -245,14 +239,6 @@ function RequestForm({ projectId }: RequestFormProps) {
               className: "h-60 md:h-80",
             }}
           />
-          {projectId === null && (
-            <p
-              role="status"
-              className="type-body-medium text-fg-accent-negative"
-            >
-              분석할 프로젝트를 먼저 선택해주세요.
-            </p>
-          )}
         </section>
       </AnalysisPageLayout>
 
@@ -286,10 +272,9 @@ function RequestForm({ projectId }: RequestFormProps) {
 
 export default function RequestPage() {
   const [searchParams] = useSearchParams();
-  const projectIdParam = searchParams.get("projectId");
-  // 프로젝트 선택 화면 연결 전까지 기본 프로젝트를 사용합니다.
-  const projectId =
-    projectIdParam === null ? DEFAULT_PROJECT_ID : parseRouteId(projectIdParam);
-
+  const projectId = parseRouteId(searchParams.get("projectId"));
+  if (projectId === null) {
+    return <Navigate to={PATHS.projects} replace />;
+  }
   return <RequestForm key={projectId} projectId={projectId} />;
 }
