@@ -9,9 +9,10 @@ import {
 } from "../apis/requestAnalysis";
 import loadingAnimation from "../assets/lottie/loading.json";
 import ActionButton from "../components/common/ActionButton";
-import AnalysisLoadingModal from "../components/common/AnalysisLoadingModal";
+import AnalysisModal from "../components/common/modal/AnalysisModal";
 import { InputField } from "../components/common/input";
 import Snackbar from "../components/common/Snackbar";
+import usePolling from "../hooks/usePolling";
 import AnalysisPageLayout from "../layout/AnalysisPageLayout";
 import { parseRouteId, PATHS } from "../routes/paths";
 import type { ClientRequest } from "../types/clientRequest";
@@ -36,7 +37,6 @@ function RequestForm({ projectId }: RequestFormProps) {
       : `${REQUEST_TEXT_STORAGE_KEY}:${projectId}`;
   const analysisIdStorageKey = `analysisId:${projectId}`;
   const submitControllerRef = useRef<AbortController | null>(null);
-  const pollControllerRef = useRef<AbortController | null>(null);
   const registeredRequestRef = useRef<RegisteredRequest | null>(null);
   const [requestText, setRequestText] = useState(
     () => sessionStorage.getItem(storageKey) ?? "",
@@ -54,65 +54,35 @@ function RequestForm({ projectId }: RequestFormProps) {
 
   useEffect(() => () => submitControllerRef.current?.abort(), []);
 
-  useEffect(() => {
-    if (pollingAnalysisId === null || projectId === null) return;
+  const stopPolling = usePolling({
+    key: projectId === null ? null : pollingAnalysisId,
+    intervalMs: POLLING_INTERVAL_MS,
+    request: getAnalysis,
+    shouldContinue: ({ status }) =>
+      status === "PENDING" || status === "RUNNING" || status === "PROCESSING",
+    onUpdate: (analysis) => setCurrentStep(analysis.currentStep ?? null),
+    onComplete: async (analysis, analysisId) => {
+      sessionStorage.removeItem(analysisIdStorageKey);
+      setPollingAnalysisId(null);
 
-    const controller = new AbortController();
-    const { signal } = controller;
-    pollControllerRef.current = controller;
-    let timeoutId: number | undefined;
-
-    async function pollAnalysis(analysisId: number) {
-      if (signal.aborted) return;
-
-      try {
-        const analysis = await getAnalysis(analysisId, signal);
-        if (signal.aborted) return;
-
-        if (
-          analysis.status === "PENDING" ||
-          analysis.status === "RUNNING" ||
-          analysis.status === "PROCESSING"
-        ) {
-          setCurrentStep(analysis.currentStep ?? null);
-          timeoutId = window.setTimeout(
-            () => pollAnalysis(analysisId),
-            POLLING_INTERVAL_MS,
-          );
-          return;
-        }
-
-        sessionStorage.removeItem(analysisIdStorageKey);
-        setPollingAnalysisId(null);
-
-        if (analysis.status === "FAILED") {
-          setAnalysisError(ANALYSIS_ERROR_MESSAGE);
-          return;
-        }
-
-        await navigate(
-          `${PATHS.result}?projectId=${projectId}&analysisId=${analysisId}`,
-          { state: { analysis } },
-        );
-      } catch {
-        if (signal.aborted) return;
-
-        setPollingAnalysisId(null);
+      if (analysis.status === "FAILED") {
         setAnalysisError(ANALYSIS_ERROR_MESSAGE);
+        return;
       }
-    }
 
-    void pollAnalysis(pollingAnalysisId);
-
-    return () => {
-      controller.abort();
-      window.clearTimeout(timeoutId);
-      pollControllerRef.current = null;
-    };
-  }, [analysisIdStorageKey, navigate, pollingAnalysisId, projectId]);
+      await navigate(
+        `${PATHS.result}?projectId=${projectId}&analysisId=${analysisId}`,
+        { state: { analysis } },
+      );
+    },
+    onError: () => {
+      setPollingAnalysisId(null);
+      setAnalysisError(ANALYSIS_ERROR_MESSAGE);
+    },
+  });
 
   function handleCloseWait() {
-    pollControllerRef.current?.abort();
+    stopPolling();
     setPollingAnalysisId(null);
   }
 
@@ -250,7 +220,7 @@ function RequestForm({ projectId }: RequestFormProps) {
           className="fixed top-16 right-(--grid-page-margin) z-10 lg:top-23 lg:right-10"
         />
       )}
-      <AnalysisLoadingModal
+      <AnalysisModal
         isPending={isPolling}
         currentStep={currentStep}
         cancelLabel="분석 대기 닫기"
