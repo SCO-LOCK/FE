@@ -1,6 +1,8 @@
 import type { Analysis, StartAnalysisData } from '../types/analysis';
 import type {
   ClientRequest,
+  ClientRequestListData,
+  ClientRequestSummary,
   CreateClientRequestBody,
   CreateClientRequestData,
 } from '../types/clientRequest';
@@ -65,4 +67,16 @@ export async function getAnalysis(analysisId: number, signal?: AbortSignal): Pro
     default:
       throw new Error('서버가 알 수 없는 분석 상태를 반환했어요.');
   }
+}
+
+export async function getClientRequests(
+  projectId: number,
+  signal?: AbortSignal,
+): Promise<ClientRequestSummary[]> {
+  const { requests } = await fetchData<ClientRequestListData>(`/projects/${projectId}/requests`, {
+    cache: 'no-store',
+    signal,
+  });
+
+  return requests;
 }

@@ -12,13 +12,6 @@ export interface Project {
   createdAt: string;
 }
 
-export interface ProjectRequest {
-  requestId: number;
-  title: string;
-  isAnalyzed: boolean;
-  createdAt: string;
-}
-
 export interface CreateProjectBody {
   name: string;
   clientName: string;

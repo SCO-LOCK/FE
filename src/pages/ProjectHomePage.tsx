@@ -1,32 +1,80 @@
+import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
+import { getClientRequests } from "../apis/requestAnalysis";
 import ArrowLineIcon from "../assets/icons/ArrowLineIcon";
 import ActionButton from "../components/common/ActionButton";
 import IconTextButton from "../components/common/IconTextButton";
 import RequestTable from "../components/common/RequestTable";
-import { MOCK_PROJECT_REQUESTS, MOCK_PROJECTS } from "../mocks/projects";
+import { MOCK_PROJECTS } from "../mocks/projects";
 import { parseRouteId, PATHS } from "../routes/paths";
+import type { ClientRequestSummary } from "../types/clientRequest";
 import { formatShortDate, formatTime } from "../utils/formatDate";
+
+interface ProjectRequestsProps {
+  projectId: number;
+}
+
+function ProjectRequests({ projectId }: ProjectRequestsProps) {
+  const navigate = useNavigate();
+  const [requests, setRequests] = useState<ClientRequestSummary[] | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function loadRequests() {
+      try {
+        const result = await getClientRequests(projectId, signal);
+        if (signal.aborted) return;
+
+        setRequests(result);
+      } catch {
+        // TODO: 로딩, 에러 화면은 디자인 확정 후 추가
+      }
+    }
+
+    void loadRequests();
+
+    return () => controller.abort();
+  }, [projectId]);
+
+  function handleRowClick(requestId: number) {
+    const request = requests?.find((item) => item.requestId === requestId);
+
+    if (request?.analysisStatus === "COMPLETED" && request.latestAnalysisId !== null) {
+      navigate(`${PATHS.result}?projectId=${projectId}&analysisId=${request.latestAnalysisId}`);
+      return;
+    }
+
+    navigate(`${PATHS.request}?projectId=${projectId}`);
+  }
+
+  if (!requests) return null;
+
+  const rows = requests.map((request) => ({
+    requestId: request.requestId,
+    title: request.requestText,
+    date: formatShortDate(request.createdAt),
+    time: formatTime(request.createdAt),
+    // TODO: 분석 중(PENDING, PROCESSING)과 실패(FAILED) 표시는 디자인 확정 후 반영
+    status: request.analysisStatus === "COMPLETED" ? ("done" as const) : ("before" as const),
+  }));
+
+  return <RequestTable rows={rows} onRowClick={handleRowClick} />;
+}
 
 export default function ProjectHomePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const projectId = parseRouteId(searchParams.get("projectId"));
-  // TODO: 프로젝트 조회, 요청 내역 API 연결 후 교체
+  // TODO: 프로젝트 조회 API 연결 후 교체
   const project = MOCK_PROJECTS.find((item) => item.projectId === projectId);
 
   if (!project) {
     return <Navigate to={PATHS.projects} replace />;
   }
 
-  const requests = MOCK_PROJECT_REQUESTS[project.projectId] ?? [];
   const requestPath = `${PATHS.request}?projectId=${project.projectId}`;
-  const rows = requests.map((request) => ({
-    requestId: request.requestId,
-    title: request.title,
-    date: formatShortDate(request.createdAt),
-    time: formatTime(request.createdAt),
-    status: request.isAnalyzed ? ("done" as const) : ("before" as const),
-  }));
 
   return (
     <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
@@ -61,8 +109,7 @@ export default function ProjectHomePage() {
       </div>
 
       <section aria-label="요청 내역" className="col-span-full">
-        {/* TODO: 요청 상세(분석 전: 입력 / 분석 완료: 저장된 결과) 연결 */}
-        <RequestTable rows={rows} onRowClick={() => navigate(requestPath)} />
+        <ProjectRequests key={project.projectId} projectId={project.projectId} />
       </section>
     </main>
   );
