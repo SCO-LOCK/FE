@@ -65,16 +65,22 @@ export default function ProjectCriteriaModal({
               확정한 제작 기준을 바탕으로 이후 클라이언트의 요청사항을 관리해요.
             </HowToCard>
           </div>
-          <EditableList
-            items={items}
-            onChange={(id, value) =>
-              setItems((previous) =>
-                previous.map((item) =>
-                  item.id === id ? { ...item, value } : item,
-                ),
-              )
-            }
-          />
+          {items.length > 0 ? (
+            <EditableList
+              items={items}
+              onChange={(id, value) =>
+                setItems((previous) =>
+                  previous.map((item) =>
+                    item.id === id ? { ...item, value } : item,
+                  ),
+                )
+              }
+            />
+          ) : (
+            <p className="type-body-medium-soft text-fg-neutral-secondary">
+              아직 검토할 제작 기준이 없어요.
+            </p>
+          )}
         </div>
         <div className="mt-auto flex shrink-0 justify-end gap-(--gap-large)">
           <ActionButton

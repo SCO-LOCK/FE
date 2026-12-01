@@ -10,22 +10,41 @@ import Snackbar from "../../common/Snackbar";
 import ProjectCreateModal from "./ProjectCreateModal";
 import ProjectCriteriaModal from "./ProjectCriteriaModal";
 
-type CreationStep =
+type ProjectReview = {
+  projectId: number;
+  items: CriteriaExtractionData["items"];
+};
+
+export type ProjectModalEntry =
+  | { mode: "create" }
+  | ({ mode: "review" } & ProjectReview);
+
+type ProjectModalStep =
   | { step: "create" }
   | { step: "starting" }
   | { step: "polling"; projectId: number; extractionRunId: number }
-  | { step: "review"; items: CriteriaExtractionData["items"] }
+  | ({ step: "review" } & ProjectReview)
   | { step: "error"; message: string };
 
 const POLLING_INTERVAL_MS = 2500;
 const EXTRACTION_ERROR_MESSAGE = "제작 기준을 추출하지 못했어요.";
 
-interface ProjectCreationFlowProps {
+interface ProjectModalFlowProps {
+  entry: ProjectModalEntry;
   onClose: () => void;
+  onExtractionComplete?: () => void;
 }
 
-export default function ProjectCreationFlow({ onClose }: ProjectCreationFlowProps) {
-  const [state, setState] = useState<CreationStep>({ step: "create" });
+export default function ProjectModalFlow({
+  entry,
+  onClose,
+  onExtractionComplete,
+}: ProjectModalFlowProps) {
+  const [state, setState] = useState<ProjectModalStep>(() =>
+    entry.mode === "create"
+      ? { step: "create" }
+      : { step: "review", projectId: entry.projectId, items: entry.items },
+  );
   const startControllerRef = useRef<AbortController | null>(null);
 
   const stopPolling = usePolling({
@@ -34,9 +53,10 @@ export default function ProjectCreationFlow({ onClose }: ProjectCreationFlowProp
     request: ({ projectId, extractionRunId }, signal) =>
       getCriteriaExtraction(projectId, extractionRunId, signal),
     shouldContinue: ({ status }) => status === "PENDING" || status === "PROCESSING",
-    onComplete: (extraction) => {
+    onComplete: (extraction, { projectId }) => {
       if (extraction.status === "COMPLETED") {
-        setState({ step: "review", items: extraction.items });
+        setState({ step: "review", projectId, items: extraction.items });
+        onExtractionComplete?.();
       } else {
         setState({ step: "error", message: extraction.message || EXTRACTION_ERROR_MESSAGE });
       }
@@ -98,6 +118,7 @@ export default function ProjectCreationFlow({ onClose }: ProjectCreationFlowProp
     case "review":
       return (
         <ProjectCriteriaModal
+          key={state.projectId}
           initialItems={state.items.map((item) => ({
             id: String(item.itemId ?? item.id),
             label: item.title,
