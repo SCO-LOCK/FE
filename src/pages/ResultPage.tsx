@@ -8,7 +8,7 @@ import ReportCard from '../components/report/ReportCard';
 import ReportCardInteractive from '../components/report/ReportCardInteractive';
 import ReportCardItem from '../components/report/ReportCardItem';
 import AnalysisPageLayout from '../layout/AnalysisPageLayout';
-import { parseRouteId, PATHS } from '../routes/paths';
+import { getProjectPath, parseRouteId, PATHS } from '../routes/paths';
 import type { Analysis } from '../types/analysis';
 
 const QUERY_ERROR_MESSAGE = '분석 결과를 불러오지 못했어요. 연결을 확인한 뒤 다시 시도해주세요.';
@@ -18,14 +18,13 @@ interface AnalysisResultProps {
   analysisId: number;
   projectId: number | null;
   initialAnalysis: Analysis | null;
-  projectPath: string;
 }
 
 interface AnalysisResultLocationState {
   analysis?: Analysis;
 }
 
-function AnalysisResult({ analysisId, projectId, initialAnalysis, projectPath }: AnalysisResultProps) {
+function AnalysisResult({ analysisId, projectId, initialAnalysis }: AnalysisResultProps) {
   const navigate = useNavigate();
   const [fetchedAnalysis, setFetchedAnalysis] = useState<Analysis | null>(null);
   const [queryError, setQueryError] = useState('');
@@ -91,7 +90,7 @@ function AnalysisResult({ analysisId, projectId, initialAnalysis, projectPath }:
           <ActionButton
             size="large"
             variant="brandInverse"
-            onClick={() => navigate(projectPath)}
+            onClick={() => navigate(getProjectPath(projectId))}
           >
             프로젝트 홈으로
           </ActionButton>
@@ -194,7 +193,6 @@ export default function ResultPage() {
   const projectId = parseRouteId(searchParams.get('projectId'));
   const analysisId = parseRouteId(searchParams.get('analysisId'));
   const requestPath = projectId === null ? PATHS.request : `${PATHS.request}?projectId=${projectId}`;
-  const projectPath = projectId === null ? PATHS.projects : `${PATHS.project}?projectId=${projectId}`;
 
   if (analysisId === null) {
     return <Navigate to={requestPath} replace />;
@@ -209,7 +207,6 @@ export default function ResultPage() {
       analysisId={analysisId}
       projectId={projectId}
       initialAnalysis={initialAnalysis}
-      projectPath={projectPath}
     />
   );
 }

@@ -5,7 +5,7 @@ import ActionButton from "../components/common/ActionButton";
 import ProjectCreateModal from "../components/project/modal/ProjectCreateModal";
 import ProjectCard from "../components/common/ProjectCard";
 import { MOCK_PROJECTS } from "../mocks/projects";
-import { PATHS } from "../routes/paths";
+import { getProjectPath } from "../routes/paths";
 import { formatDateTime } from "../utils/formatDate";
 
 export default function ProjectsPage() {
@@ -51,7 +51,7 @@ export default function ProjectsPage() {
                     : "제작 기준 미확정"
                 }
                 onClick={() =>
-                  navigate(`${PATHS.project}?projectId=${project.projectId}`)
+                  navigate(getProjectPath(project.projectId))
                 }
               />
             </li>

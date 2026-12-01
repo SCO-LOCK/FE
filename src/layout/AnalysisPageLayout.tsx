@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import ArrowLineIcon from '../assets/icons/ArrowLineIcon';
 import IconTextButton from '../components/common/IconTextButton';
 import Stepper from '../components/common/Stepper/Stepper';
-import { PATHS } from '../routes/paths';
+import { getProjectPath } from '../routes/paths';
 
 const STEPS = ['요청사항 입력', 'AI 분석 결과'];
 
@@ -14,7 +14,6 @@ interface AnalysisPageLayoutProps {
   stepperAction?: ReactNode;
   guide?: ReactNode;
   primaryAction: ReactNode;
-  secondaryAction?: ReactNode;
 }
 
 export default function AnalysisPageLayout({
@@ -24,11 +23,9 @@ export default function AnalysisPageLayout({
   stepperAction,
   guide,
   primaryAction,
-  secondaryAction,
 }: AnalysisPageLayoutProps) {
   const navigate = useNavigate();
-  const projectPath =
-    projectId === null ? PATHS.projects : `${PATHS.project}?projectId=${projectId}`;
+  const projectPath = getProjectPath(projectId);
 
   return (
     <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
@@ -57,11 +54,7 @@ export default function AnalysisPageLayout({
 
       <div className="col-span-full flex min-w-0 flex-col gap-8 lg:col-span-10 lg:col-start-2">
         {children}
-
-        <div className="flex flex-wrap items-center gap-(--gap-small)">
-          {secondaryAction}
-          <div className="ml-auto">{primaryAction}</div>
-        </div>
+        <div className="flex justify-end">{primaryAction}</div>
       </div>
     </main>
   );
