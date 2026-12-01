@@ -1,6 +1,6 @@
 import { useState } from "react";
 import ActionButton from "../components/common/ActionButton";
-import ProjectCreateModal from "../components/project/modal/ProjectCreateModal";
+import ProjectCreationFlow from "../components/project/modal/ProjectCreationFlow";
 
 const PROJECT_MODAL_TITLE = "새 프로젝트 만들기";
 
@@ -18,7 +18,7 @@ function LandingPage() {
         {PROJECT_MODAL_TITLE}
       </ActionButton>
       {isCreateModalOpen && (
-        <ProjectCreateModal onClose={() => setIsCreateModalOpen(false)} />
+        <ProjectCreationFlow onClose={() => setIsCreateModalOpen(false)} />
       )}
     </main>
   );

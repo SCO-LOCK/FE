@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { getProjects } from "../apis/project";
 import PlusIcon from "../assets/icons/plus-icon.svg?react";
 import ActionButton from "../components/common/ActionButton";
-import ProjectCreateModal from "../components/project/modal/ProjectCreateModal";
+import ProjectCreationFlow from "../components/project/modal/ProjectCreationFlow";
 import ProjectCard from "../components/common/ProjectCard";
 import { getProjectPath } from "../routes/paths";
 import type { Project } from "../types/project";
@@ -80,7 +80,7 @@ export default function ProjectsPage() {
         </ul>
       )}
       {isCreateModalOpen && (
-        <ProjectCreateModal onClose={() => setIsCreateModalOpen(false)} />
+        <ProjectCreationFlow onClose={() => setIsCreateModalOpen(false)} />
       )}
     </main>
   );

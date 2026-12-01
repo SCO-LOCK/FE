@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
+import { ApiError } from "../../../apis/apiClient";
 import { createProject } from "../../../apis/project";
 import UploadIcon from "../../../assets/icons/upload-icon.svg?react";
 import ActionButton from "../../common/ActionButton";
@@ -22,14 +23,16 @@ const EMPTY_FIELDS = { projectName: "", clientName: "", description: "" };
 
 interface ProjectCreateModalProps {
   onClose: () => void;
+  onCreated: (projectId: number) => void;
 }
 
-export default function ProjectCreateModal({ onClose }: ProjectCreateModalProps) {
+export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreateModalProps) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [fields, setFields] = useState(EMPTY_FIELDS);
   const [files, setFiles] = useState<File[]>([]);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
+  const [createError, setCreateError] = useState("");
   const createControllerRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const contentId = useId();
@@ -42,9 +45,7 @@ export default function ProjectCreateModal({ onClose }: ProjectCreateModalProps)
   const fieldErrors = errors?.fieldErrors;
   const contentError = errors?.formErrors[0];
   const errorStyle = hasSubmitted ? "field" : "message";
-  const snackbarMessage = showValidationErrors
-    ? fieldErrors?.files?.[0]
-    : undefined;
+  const snackbarMessage = createError || (showValidationErrors ? fieldErrors?.files?.[0] : undefined);
 
   useEffect(() => () => createControllerRef.current?.abort(), []);
 
@@ -60,7 +61,7 @@ export default function ProjectCreateModal({ onClose }: ProjectCreateModalProps)
     try {
       const { projectName, clientName, description, files } = result.data;
 
-      await createProject(
+      const { projectId } = await createProject(
         {
           name: projectName,
           clientName,
@@ -72,9 +73,12 @@ export default function ProjectCreateModal({ onClose }: ProjectCreateModalProps)
 
       if (controller.signal.aborted) return;
 
-      onClose();
-    } catch {
-      return;
+      onCreated(projectId);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setIsConfirmOpen(false);
+        setCreateError(error instanceof ApiError ? error.message : "프로젝트를 생성하지 못했어요.");
+      }
     } finally {
       if (createControllerRef.current === controller) {
         createControllerRef.current = null;
@@ -98,6 +102,7 @@ export default function ProjectCreateModal({ onClose }: ProjectCreateModalProps)
         onChange={() => setShowValidationErrors(false)}
         onSubmit={(event) => {
           event.preventDefault();
+          setCreateError("");
           setHasSubmitted(true);
           if (!projectSubmissionSchema.safeParse(projectData).success) {
             setShowValidationErrors(true);
@@ -308,7 +313,10 @@ export default function ProjectCreateModal({ onClose }: ProjectCreateModalProps)
         <div className="pointer-events-none absolute inset-x-(--measurement-36) top-(--measurement-36) z-10 flex justify-end">
           <Snackbar
             message={snackbarMessage}
-            onClose={() => setShowValidationErrors(false)}
+            onClose={() => {
+              setCreateError("");
+              setShowValidationErrors(false);
+            }}
             className="pointer-events-auto"
           />
         </div>
