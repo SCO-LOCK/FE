@@ -28,3 +28,19 @@ export interface CreateProjectData {
   projectId: number;
   criteriaVersionID: number;
 }
+
+export interface StartCriteriaExtractionData {
+  extractionRunId: number;
+}
+
+type CriteriaExtractionItem = {
+  title: string;
+  content: string;
+} & ({ itemId: number; id?: never } | { id: number; itemId?: never });
+
+export interface CriteriaExtractionData extends StartCriteriaExtractionData {
+  status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+  items: CriteriaExtractionItem[];
+  errorCode?: string;
+  message?: string;
+}
