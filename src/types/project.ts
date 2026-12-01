@@ -33,14 +33,21 @@ export interface StartCriteriaExtractionData {
   extractionRunId: number;
 }
 
-type CriteriaExtractionItem = {
+type ProjectCriteriaItem = {
   title: string;
   content: string;
 } & ({ itemId: number; id?: never } | { id: number; itemId?: never });
 
 export interface CriteriaExtractionData extends StartCriteriaExtractionData {
   status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
-  items: CriteriaExtractionItem[];
+  items: ProjectCriteriaItem[];
   errorCode?: string;
   message?: string;
+}
+
+export interface ProjectCriteriaData {
+  projectId: number;
+  versionNo: number;
+  status: CriteriaVersionStatus;
+  items: ProjectCriteriaItem[];
 }

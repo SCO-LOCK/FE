@@ -3,6 +3,7 @@ import type {
   CreateProjectData,
   CriteriaExtractionData,
   Project,
+  ProjectCriteriaData,
   ProjectDetail,
   ProjectListData,
   StartCriteriaExtractionData,
@@ -53,6 +54,13 @@ export function getCriteriaExtraction(
     `/projects/${projectId}/criteria/extractions/${extractionRunId}`,
     { headers: { "Content-Type": "application/json" }, cache: "no-store", signal },
   );
+}
+
+export function getProjectCriteria(projectId: number, signal?: AbortSignal) {
+  return fetchData<ProjectCriteriaData>(`/projects/${projectId}/criteria`, {
+    cache: "no-store",
+    signal,
+  });
 }
 
 export function getProject(projectId: number, signal?: AbortSignal): Promise<ProjectDetail> {
