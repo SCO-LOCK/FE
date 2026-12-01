@@ -4,12 +4,20 @@ export const NAME_LIMIT = 30;
 export const DESCRIPTION_LIMIT = 2000;
 export const ATTACHMENT_LIMIT = 10;
 
-const ATTACHMENT_EXTENSIONS = [".txt", ".md", ".pdf"];
+const DOCUMENT_EXTENSIONS = [".txt", ".md", ".pdf"];
+const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png"];
+const ATTACHMENT_EXTENSIONS = [...DOCUMENT_EXTENSIONS, ...IMAGE_EXTENSIONS];
 const BYTES_PER_MB = 1024 * 1024;
-const FILE_SIZE_LIMIT = 10 * BYTES_PER_MB;
+const DOCUMENT_SIZE_LIMIT = 10 * BYTES_PER_MB;
+const IMAGE_SIZE_LIMIT = 5 * BYTES_PER_MB;
 const TOTAL_SIZE_LIMIT = 30 * BYTES_PER_MB;
 
 export const ATTACHMENT_ACCEPT = ATTACHMENT_EXTENSIONS.join(",");
+
+function hasExtension(file: File, extensions: readonly string[]) {
+  const name = file.name.toLowerCase();
+  return extensions.some((extension) => name.endsWith(extension));
+}
 
 function limitedText(limit: number) {
   return z
@@ -25,18 +33,33 @@ const projectAttachmentsSchema = z.array(z.file()).superRefine((files, ctx) => {
     });
   }
 
-  const hasUnsupportedFile = files.some((file) => {
-    const name = file.name.toLowerCase();
-    return !ATTACHMENT_EXTENSIONS.some((extension) => name.endsWith(extension));
-  });
+  const hasUnsupportedFile = files.some(
+    (file) => !hasExtension(file, ATTACHMENT_EXTENSIONS),
+  );
   if (hasUnsupportedFile) {
     ctx.addIssue({ code: "custom", message: "지원하지 않는 파일 형식이에요." });
   }
 
-  if (files.some((file) => file.size > FILE_SIZE_LIMIT)) {
+  if (
+    files.some(
+      (file) =>
+        file.size > DOCUMENT_SIZE_LIMIT && hasExtension(file, DOCUMENT_EXTENSIONS),
+    )
+  ) {
     ctx.addIssue({
       code: "custom",
       message: "문서 파일은 10MB 이하로 첨부해주세요.",
+    });
+  }
+
+  if (
+    files.some(
+      (file) => file.size > IMAGE_SIZE_LIMIT && hasExtension(file, IMAGE_EXTENSIONS),
+    )
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message: "이미지 파일은 5MB 이하로 첨부해주세요.",
     });
   }
 
