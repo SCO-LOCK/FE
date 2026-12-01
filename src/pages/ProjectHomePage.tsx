@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
+import { getProject } from "../apis/project";
 import { getClientRequests } from "../apis/requestAnalysis";
 import ArrowLineIcon from "../assets/icons/ArrowLineIcon";
 import ActionButton from "../components/common/ActionButton";
 import IconTextButton from "../components/common/IconTextButton";
 import RequestTable from "../components/common/RequestTable";
-import { MOCK_PROJECTS } from "../mocks/projects";
 import { parseRouteId, PATHS } from "../routes/paths";
 import type { ClientRequestSummary } from "../types/clientRequest";
+import type { ProjectDetail } from "../types/project";
 import { formatShortDate, formatTime } from "../utils/formatDate";
 
 interface ProjectRequestsProps {
@@ -63,18 +64,36 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
   return <RequestTable rows={rows} onRowClick={handleRowClick} />;
 }
 
-export default function ProjectHomePage() {
+interface ProjectHomeProps {
+  projectId: number;
+}
+
+function ProjectHome({ projectId }: ProjectHomeProps) {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const projectId = parseRouteId(searchParams.get("projectId"));
-  // TODO: 프로젝트 조회 API 연결 후 교체
-  const project = MOCK_PROJECTS.find((item) => item.projectId === projectId);
+  const [project, setProject] = useState<ProjectDetail | null>(null);
+  const requestPath = `${PATHS.request}?projectId=${projectId}`;
 
-  if (!project) {
-    return <Navigate to={PATHS.projects} replace />;
-  }
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
 
-  const requestPath = `${PATHS.request}?projectId=${project.projectId}`;
+    async function loadProject() {
+      try {
+        const result = await getProject(projectId, signal);
+        if (signal.aborted) return;
+
+        setProject(result);
+      } catch {
+        if (signal.aborted) return;
+
+        navigate(PATHS.projects, { replace: true });
+      }
+    }
+
+    void loadProject();
+
+    return () => controller.abort();
+  }, [navigate, projectId]);
 
   return (
     <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
@@ -89,13 +108,17 @@ export default function ProjectHomePage() {
 
         <div className="flex w-full flex-wrap items-center gap-(--gap-large)">
           <div className="flex min-w-0 flex-1 flex-wrap items-end gap-x-(--gap-large)">
-            <h1 className="min-w-0 wrap-break-word type-heading-primary text-fg-neutral-primary">
-              {project.name}
-            </h1>
-            {project.company && (
-              <p className="pb-(--padding-small) type-body-large text-fg-neutral-secondary">
-                {project.company}
-              </p>
+            {project && (
+              <>
+                <h1 className="min-w-0 wrap-break-word type-heading-primary text-fg-neutral-primary">
+                  {project.projectName}
+                </h1>
+                {project.clientName && (
+                  <p className="pb-(--padding-small) type-body-large text-fg-neutral-secondary">
+                    {project.clientName}
+                  </p>
+                )}
+              </>
             )}
           </div>
           <ActionButton
@@ -109,8 +132,19 @@ export default function ProjectHomePage() {
       </div>
 
       <section aria-label="요청 내역" className="col-span-full">
-        <ProjectRequests key={project.projectId} projectId={project.projectId} />
+        <ProjectRequests projectId={projectId} />
       </section>
     </main>
   );
+}
+
+export default function ProjectHomePage() {
+  const [searchParams] = useSearchParams();
+  const projectId = parseRouteId(searchParams.get("projectId"));
+
+  if (projectId === null) {
+    return <Navigate to={PATHS.projects} replace />;
+  }
+
+  return <ProjectHome key={projectId} projectId={projectId} />;
 }

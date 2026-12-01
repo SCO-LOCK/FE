@@ -1,18 +1,38 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { getProjects } from "../apis/project";
 import PlusIcon from "../assets/icons/plus-icon.svg?react";
 import ActionButton from "../components/common/ActionButton";
 import ProjectCreateModal from "../components/project/modal/ProjectCreateModal";
 import ProjectCard from "../components/common/ProjectCard";
-import { MOCK_PROJECTS } from "../mocks/projects";
 import { getProjectPath } from "../routes/paths";
+import type { Project } from "../types/project";
 import { formatDateTime } from "../utils/formatDate";
 
 export default function ProjectsPage() {
   const navigate = useNavigate();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  // TODO: 프로젝트 목록 API 연결 후 교체
-  const projects = MOCK_PROJECTS;
+  const [projects, setProjects] = useState<Project[] | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function loadProjects() {
+      try {
+        const result = await getProjects(signal);
+        if (signal.aborted) return;
+
+        setProjects(result);
+      } catch {
+        // TODO: 로딩, 에러 화면은 디자인 확정 후 추가
+      }
+    }
+
+    void loadProjects();
+
+    return () => controller.abort();
+  }, []);
 
   return (
     <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
@@ -34,19 +54,20 @@ export default function ProjectsPage() {
         </ActionButton>
       </div>
 
-      {projects.length === 0 ? (
+      {projects && projects.length === 0 && (
         <p className="col-span-full flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
           아직 등록된 프로젝트가 없어요.
         </p>
-      ) : (
+      )}
+      {projects && projects.length > 0 && (
         <ul className="col-span-full grid grid-cols-1 gap-(--gap-xlarge) sm:grid-cols-2 lg:grid-cols-4">
           {projects.map((project) => (
             <li key={project.projectId}>
               <ProjectCard
                 name={project.name}
-                company={project.company ?? undefined}
+                company={project.clientName ?? undefined}
                 date={
-                  project.status === "ACTIVE"
+                  project.criteriaVersionStatus === "CONFIRMED"
                     ? formatDateTime(project.createdAt)
                     : "제작 기준 미확정"
                 }

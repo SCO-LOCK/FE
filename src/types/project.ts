@@ -1,15 +1,20 @@
-export type ProjectStatus =
-  | "EXTRACTING"
-  | "EXTRACTION_FAILED"
-  | "BASELINE_REVIEW"
-  | "ACTIVE";
+export type CriteriaVersionStatus = "DRAFT" | "CONFIRMED";
 
 export interface Project {
   projectId: number;
   name: string;
-  company: string | null;
-  status: ProjectStatus;
+  clientName: string | null;
+  criteriaVersionStatus: CriteriaVersionStatus;
   createdAt: string;
+}
+
+export interface ProjectListData {
+  projects: Project[];
+}
+
+export interface ProjectDetail {
+  projectName: string;
+  clientName: string | null;
 }
 
 export interface CreateProjectBody {

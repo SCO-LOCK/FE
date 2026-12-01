@@ -1,4 +1,10 @@
-import type { CreateProjectBody, CreateProjectData } from "../types/project";
+import type {
+  CreateProjectBody,
+  CreateProjectData,
+  Project,
+  ProjectDetail,
+  ProjectListData,
+} from "../types/project";
 import { fetchData } from "./apiClient";
 
 export function createProject(
@@ -12,4 +18,17 @@ export function createProject(
   for (const attachment of file) body.append("file", attachment);
 
   return fetchData<CreateProjectData>("/projects", { method: "POST", body, signal });
+}
+
+export async function getProjects(signal?: AbortSignal): Promise<Project[]> {
+  const { projects } = await fetchData<ProjectListData>("/projects", {
+    cache: "no-store",
+    signal,
+  });
+
+  return projects;
+}
+
+export function getProject(projectId: number, signal?: AbortSignal): Promise<ProjectDetail> {
+  return fetchData<ProjectDetail>(`/projects/${projectId}`, { cache: "no-store", signal });
 }

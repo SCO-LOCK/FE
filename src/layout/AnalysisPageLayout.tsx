@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
+import { getProject } from '../apis/project';
 import ArrowLineIcon from '../assets/icons/ArrowLineIcon';
 import IconTextButton from '../components/common/IconTextButton';
 import Stepper from '../components/common/Stepper/Stepper';
@@ -26,15 +27,37 @@ export default function AnalysisPageLayout({
 }: AnalysisPageLayoutProps) {
   const navigate = useNavigate();
   const projectPath = getProjectPath(projectId);
+  const [projectName, setProjectName] = useState('');
+
+  useEffect(() => {
+    if (projectId === null) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function loadProjectName(id: number) {
+      try {
+        const project = await getProject(id, signal);
+        if (signal.aborted) return;
+
+        setProjectName(project.projectName);
+      } catch {
+        // 프로젝트명을 불러오지 못하면 비워둡니다.
+      }
+    }
+
+    void loadProjectName(projectId);
+
+    return () => controller.abort();
+  }, [projectId]);
 
   return (
     <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
       <div className="col-span-full flex flex-col items-start gap-(--gap-large) lg:col-span-10 lg:col-start-2">
-        {/* TODO: 프로젝트 조회 API 연결 후 실제 프로젝트명 표시 */}
         <IconTextButton
           size="large"
           icon={<ArrowLineIcon direction="left" />}
-          label="프로젝트명"
+          label={projectName}
           onClick={() => navigate(projectPath)}
           className="-ml-2"
         />
