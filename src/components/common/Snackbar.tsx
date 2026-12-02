@@ -1,6 +1,5 @@
 import type { ComponentPropsWithoutRef } from "react";
 import FailBadge from "../../assets/icons/fail-badge.svg?react";
-import SuccessBadge from "../../assets/icons/SuccessBadge";
 import CloseIcon from "../../assets/icons/x-icon.svg?react";
 import IconTextButton from "./IconTextButton";
 
@@ -23,14 +22,12 @@ export default function Snackbar({
 }: SnackbarProps) {
   return (
     <div
-      className={`flex ${variant === "success" ? "w-fit" : "w-full"} max-w-[min(448px,calc(100vw-2rem))] items-center gap-[var(--gap-small)]
+      className={`flex w-full max-w-[min(448px,calc(100vw-2rem))] items-center gap-[var(--gap-small)]
         rounded-[var(--radius-small)] bg-bg-neutral-inverse
         py-[var(--padding-large)] px-[var(--padding-xlarge)] ${className}`}
       {...rest}
     >
-      {variant === "success" ? (
-        <SuccessBadge aria-hidden="true" className="shrink-0" />
-      ) : (
+      {variant === "error" && (
         <FailBadge aria-hidden="true" className="shrink-0" />
       )}
 

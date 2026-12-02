@@ -1,64 +1,83 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
+import { getProject } from '../apis/project';
 import ArrowLineIcon from '../assets/icons/ArrowLineIcon';
 import IconTextButton from '../components/common/IconTextButton';
 import Stepper from '../components/common/Stepper/Stepper';
+import { getProjectPath } from '../routes/paths';
 
-const STEPS = ['프로젝트 정보 입력', '요청 사항 입력', 'AI 분석 결과'];
+const STEPS = ['요청사항 입력', 'AI 분석 결과'];
 
 interface AnalysisPageLayoutProps {
-  currentStep: 2 | 3;
-  title: string;
-  description: string;
+  currentStep: 1 | 2;
+  projectId: number | null;
   children: ReactNode;
-  actions: ReactNode;
+  stepperAction?: ReactNode;
+  guide?: ReactNode;
+  primaryAction: ReactNode;
 }
 
 export default function AnalysisPageLayout({
   currentStep,
-  title,
-  description,
+  projectId,
   children,
-  actions,
+  stepperAction,
+  guide,
+  primaryAction,
 }: AnalysisPageLayoutProps) {
   const navigate = useNavigate();
+  const projectPath = getProjectPath(projectId);
+  const [projectName, setProjectName] = useState('');
+
+  useEffect(() => {
+    if (projectId === null) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function loadProjectName(id: number) {
+      try {
+        const project = await getProject(id, signal);
+        if (signal.aborted) return;
+
+        setProjectName(project.projectName);
+      } catch {
+        // 프로젝트명을 불러오지 못하면 비워둡니다.
+      }
+    }
+
+    void loadProjectName(projectId);
+
+    return () => controller.abort();
+  }, [projectId]);
 
   return (
-    <main
-      className="page-grid mt-6 flex-1 grid-rows-[auto_auto_1fr] gap-y-(--gap-2xlarge) pb-8
-        md:mt-8 md:pb-12 lg:mt-10 lg:grid-rows-[auto_1fr] lg:gap-y-11 lg:pb-24"
-    >
-      <IconTextButton
-        size="large"
-        icon={<ArrowLineIcon direction="left" />}
-        label="프로젝트명"
-        onClick={() => navigate(-1)}
-        className="col-span-full row-start-1 justify-self-start lg:col-start-4 lg:col-span-9 lg:-ml-2"
-      />
-
-      <aside className="col-span-full row-start-2 self-start lg:col-span-3">
-        <Stepper
-          steps={STEPS}
-          currentStep={currentStep}
-          direction="horizontal"
-          className="flex-wrap lg:-ml-2 lg:flex-col lg:flex-nowrap lg:items-start"
+    <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
+      <div className="col-span-full flex flex-col items-start gap-(--gap-large) lg:col-span-10 lg:col-start-2">
+        <IconTextButton
+          size="large"
+          icon={<ArrowLineIcon direction="left" />}
+          label={projectName}
+          onClick={() => navigate(projectPath)}
+          className="-ml-2"
         />
-      </aside>
 
-      <div className="col-span-full row-start-3 flex min-w-0 flex-col lg:col-span-9 lg:row-start-2">
-        <div className="flex flex-col gap-8 md:gap-10 lg:gap-13">
-          <div className="flex flex-col gap-(--gap-small)">
-            <h1 className="type-heading-primary text-fg-neutral-primary">{title}</h1>
-            <p className="type-body-medium text-fg-neutral-secondary">{description}</p>
-          </div>
-
-          {children}
+        <div className="flex min-h-11 w-full items-center justify-between gap-(--gap-large) pr-1">
+          <Stepper
+            steps={STEPS}
+            currentStep={currentStep}
+            direction="horizontal"
+            className="-ml-2 flex-wrap"
+          />
+          {stepperAction}
         </div>
 
-        <div className="mt-auto flex flex-wrap justify-between gap-(--gap-small) pt-8
-          max-md:[&>button]:grow md:pt-12 lg:pt-36">
-          {actions}
-        </div>
+        {guide}
+      </div>
+
+      <div className="col-span-full flex min-w-0 flex-col gap-8 lg:col-span-10 lg:col-start-2">
+        {children}
+        <div className="flex justify-end">{primaryAction}</div>
       </div>
     </main>
   );

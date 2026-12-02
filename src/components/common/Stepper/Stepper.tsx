@@ -18,7 +18,7 @@ export default function Stepper({
 
   return (
     <div
-      className={`flex gap-[var(--gap-xsmall)] ${isVertical ? 'flex-col' : 'flex-row'} ${className}`}
+      className={`flex ${isVertical ? 'flex-col gap-[var(--gap-xsmall)]' : 'flex-row gap-[var(--gap-small)]'} ${className}`}
       {...rest}
     >
       {steps.map((label, index) => (

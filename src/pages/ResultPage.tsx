@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../apis/apiClient';
 import { getAnalysis } from '../apis/requestAnalysis';
-import ArrowLineIcon from '../assets/icons/ArrowLineIcon';
 import ActionButton from '../components/common/ActionButton';
 import Snackbar from '../components/common/Snackbar';
 import ReportCard from '../components/report/ReportCard';
 import ReportCardInteractive from '../components/report/ReportCardInteractive';
 import ReportCardItem from '../components/report/ReportCardItem';
 import AnalysisPageLayout from '../layout/AnalysisPageLayout';
-import { parseRouteId, PATHS } from '../routes/paths';
+import { getProjectPath, parseRouteId, PATHS } from '../routes/paths';
 import type { Analysis } from '../types/analysis';
 
 const QUERY_ERROR_MESSAGE = '분석 결과를 불러오지 못했어요. 연결을 확인한 뒤 다시 시도해주세요.';
@@ -17,15 +16,15 @@ const ANALYSIS_FAILED_MESSAGE = 'AI가 요청 사항을 분석하지 못했어�
 
 interface AnalysisResultProps {
   analysisId: number;
+  projectId: number | null;
   initialAnalysis: Analysis | null;
-  requestPath: string;
 }
 
 interface AnalysisResultLocationState {
   analysis?: Analysis;
 }
 
-function AnalysisResult({ analysisId, initialAnalysis, requestPath }: AnalysisResultProps) {
+function AnalysisResult({ analysisId, projectId, initialAnalysis }: AnalysisResultProps) {
   const navigate = useNavigate();
   const [fetchedAnalysis, setFetchedAnalysis] = useState<Analysis | null>(null);
   const [queryError, setQueryError] = useState('');
@@ -85,27 +84,16 @@ function AnalysisResult({ analysisId, initialAnalysis, requestPath }: AnalysisRe
   return (
     <>
       <AnalysisPageLayout
-        currentStep={3}
-        title="AI 분석 결과"
-        description="AI가 클라이언트의 요청 사항을 분석해 제작 전 확인해야 할 내용을 정리했어요."
-        actions={
-          <>
-            <ActionButton
-              size="large"
-              leftIcon={<ArrowLineIcon direction="left" />}
-              onClick={() => navigate(requestPath)}
-            >
-              요청 사항 입력
-            </ActionButton>
-            <ActionButton
-              size="large"
-              variant="brandInverse"
-              rightIcon={<ArrowLineIcon />}
-              onClick={() => navigate(PATHS.home)}
-            >
-              홈
-            </ActionButton>
-          </>
+        currentStep={2}
+        projectId={projectId}
+        primaryAction={
+          <ActionButton
+            size="large"
+            variant="brandInverse"
+            onClick={() => navigate(getProjectPath(projectId))}
+          >
+            프로젝트 홈으로
+          </ActionButton>
         }
       >
         {queryError && (
@@ -187,7 +175,7 @@ function AnalysisResult({ analysisId, initialAnalysis, requestPath }: AnalysisRe
           variant={copyFeedback.variant}
           message={
             copyFeedback.variant === 'success'
-              ? '질문이 클립보드에 복사되었어요.'
+              ? '복사되었습니다.'
               : '질문 복사에 실패했어요.'
           }
           onRetry={() => void handleCopy(copyFeedback.content)}
@@ -217,8 +205,8 @@ export default function ResultPage() {
     <AnalysisResult
       key={analysisId}
       analysisId={analysisId}
+      projectId={projectId}
       initialAnalysis={initialAnalysis}
-      requestPath={requestPath}
     />
   );
 }
