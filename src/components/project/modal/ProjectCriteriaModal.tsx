@@ -27,6 +27,7 @@ export default function ProjectCriteriaModal({
   const [isHowToOpen, setIsHowToOpen] = useState(true);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [confirmError, setConfirmError] = useState("");
+  const [isConfirming, setIsConfirming] = useState(false);
   const confirmControllerRef = useRef<AbortController | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const howToId = useId();
@@ -38,6 +39,7 @@ export default function ProjectCriteriaModal({
 
     const controller = new AbortController();
     confirmControllerRef.current = controller;
+    setIsConfirming(true);
     setConfirmError("");
 
     try {
@@ -65,6 +67,7 @@ export default function ProjectCriteriaModal({
     } finally {
       if (confirmControllerRef.current === controller) {
         confirmControllerRef.current = null;
+        setIsConfirming(false);
       }
     }
   }
@@ -113,16 +116,18 @@ export default function ProjectCriteriaModal({
             </HowToCard>
           </div>
           {items.length > 0 ? (
-            <EditableList
-              items={items}
-              onChange={(id, value) =>
-                setItems((previous) =>
-                  previous.map((item) =>
-                    item.id === id ? { ...item, value } : item,
-                  ),
-                )
-              }
-            />
+            <div inert={isConfirming} className="flex min-h-16 flex-1 flex-col">
+              <EditableList
+                items={items}
+                onChange={(id, value) =>
+                  setItems((previous) =>
+                    previous.map((item) =>
+                      item.id === id ? { ...item, value } : item,
+                    ),
+                  )
+                }
+              />
+            </div>
           ) : (
             <p className="type-body-medium-soft text-fg-neutral-secondary">
               아직 검토할 제작 기준이 없어요.
