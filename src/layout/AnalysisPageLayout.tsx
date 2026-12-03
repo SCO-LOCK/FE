@@ -28,6 +28,7 @@ export default function AnalysisPageLayout({
   const navigate = useNavigate();
   const projectPath = getProjectPath(projectId);
   const [projectName, setProjectName] = useState('');
+  const projectLinkLabel = projectName.trim() || (projectId === null ? '내 프로젝트로' : '프로젝트 홈으로');
 
   useEffect(() => {
     if (projectId === null) return;
@@ -57,7 +58,7 @@ export default function AnalysisPageLayout({
         <IconTextButton
           size="large"
           icon={<ArrowLineIcon direction="left" />}
-          label={projectName}
+          label={projectLinkLabel}
           onClick={() => navigate(projectPath)}
           className="-ml-2"
         />

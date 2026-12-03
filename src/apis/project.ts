@@ -1,9 +1,12 @@
 import type {
   CreateProjectBody,
   CreateProjectData,
+  CriteriaExtractionData,
   Project,
+  ProjectCriteriaData,
   ProjectDetail,
   ProjectListData,
+  StartCriteriaExtractionData,
 } from "../types/project";
 import { fetchData } from "./apiClient";
 
@@ -27,6 +30,41 @@ export async function getProjects(signal?: AbortSignal): Promise<Project[]> {
   });
 
   return projects;
+}
+
+export async function startCriteriaExtraction(
+  projectId: number,
+  idempotencyKey: string,
+  signal?: AbortSignal,
+) {
+  const data = await fetchData<StartCriteriaExtractionData>(
+    `/projects/${projectId}/criteria/extractions`,
+    { method: "POST", headers: { "Idempotency-Key": idempotencyKey }, signal },
+  );
+
+  if (!Number.isSafeInteger(data.extractionRunId) || data.extractionRunId <= 0) {
+    throw new Error("제작 기준 추출 ID를 받지 못했어요.");
+  }
+
+  return data;
+}
+
+export function getCriteriaExtraction(
+  projectId: number,
+  extractionRunId: number,
+  signal?: AbortSignal,
+) {
+  return fetchData<CriteriaExtractionData>(
+    `/projects/${projectId}/criteria/extractions/${extractionRunId}`,
+    { headers: { "Content-Type": "application/json" }, cache: "no-store", signal },
+  );
+}
+
+export function getProjectCriteria(projectId: number, signal?: AbortSignal) {
+  return fetchData<ProjectCriteriaData>(`/projects/${projectId}/criteria`, {
+    cache: "no-store",
+    signal,
+  });
 }
 
 export function getProject(projectId: number, signal?: AbortSignal): Promise<ProjectDetail> {

@@ -1,18 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { getProjects } from "../apis/project";
+import { ApiError } from "../apis/apiClient";
+import { getProjectCriteria, getProjects } from "../apis/project";
 import PlusIcon from "../assets/icons/plus-icon.svg?react";
 import ActionButton from "../components/common/ActionButton";
-import ProjectCreateModal from "../components/project/modal/ProjectCreateModal";
 import ProjectCard from "../components/common/ProjectCard";
+import Snackbar from "../components/common/Snackbar";
+import ProjectModalFlow, { type ProjectModalEntry } from "../components/project/modal/ProjectModalFlow";
 import { getProjectPath } from "../routes/paths";
 import type { Project } from "../types/project";
 import { formatDateTime } from "../utils/formatDate";
 
 export default function ProjectsPage() {
   const navigate = useNavigate();
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [modalEntry, setModalEntry] = useState<ProjectModalEntry | null>(null);
   const [projects, setProjects] = useState<Project[] | null>(null);
+  const [listRevision, setListRevision] = useState(0);
+  const [listError, setListError] = useState("");
+  const [reviewError, setReviewError] = useState<{ projectId: number; message: string } | null>(null);
+  const reviewController = useRef<AbortController | null>(null);
+
+  useEffect(() => () => reviewController.current?.abort(), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -24,15 +32,55 @@ export default function ProjectsPage() {
         if (signal.aborted) return;
 
         setProjects(result);
-      } catch {
-        // TODO: 로딩, 에러 화면은 디자인 확정 후 추가
+      } catch (error) {
+        if (!signal.aborted) {
+          setListError(error instanceof ApiError ? error.message : "프로젝트 목록을 불러오지 못했어요.");
+        }
       }
     }
 
     void loadProjects();
 
     return () => controller.abort();
-  }, []);
+  }, [listRevision]);
+
+  function refreshProjects() {
+    setListError("");
+    setListRevision((revision) => revision + 1);
+  }
+
+  async function openProjectReview(projectId: number) {
+    reviewController.current?.abort();
+    setReviewError(null);
+
+    const controller = new AbortController();
+    reviewController.current = controller;
+    const { signal } = controller;
+
+    try {
+      const { items } = await getProjectCriteria(projectId, signal);
+      if (!signal.aborted) setModalEntry({ mode: "review", projectId, items });
+    } catch (error) {
+      if (!signal.aborted) {
+        setReviewError({
+          projectId,
+          message: error instanceof ApiError ? error.message : "제작 기준을 불러오지 못했어요.",
+        });
+      }
+    } finally {
+      if (reviewController.current === controller) reviewController.current = null;
+    }
+  }
+
+  function handleProjectClick({ projectId, criteriaVersionStatus }: Project) {
+    if (criteriaVersionStatus === "DRAFT") {
+      void openProjectReview(projectId);
+      return;
+    }
+
+    reviewController.current?.abort();
+    navigate(getProjectPath(projectId));
+  }
 
   return (
     <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
@@ -48,12 +96,24 @@ export default function ProjectsPage() {
           variant="brandInverse"
           rightIcon={<PlusIcon aria-hidden="true" />}
           aria-haspopup="dialog"
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={() => {
+            reviewController.current?.abort();
+            setReviewError(null);
+            setModalEntry({ mode: "create" });
+          }}
         >
           새 프로젝트 만들기
         </ActionButton>
       </div>
 
+      {listError && (
+        <Snackbar
+          message={listError}
+          onRetry={refreshProjects}
+          onClose={() => setListError("")}
+          className="col-span-full"
+        />
+      )}
       {projects && projects.length === 0 && (
         <p className="col-span-full flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
           아직 등록된 프로젝트가 없어요.
@@ -61,26 +121,38 @@ export default function ProjectsPage() {
       )}
       {projects && projects.length > 0 && (
         <ul className="col-span-full grid grid-cols-1 gap-(--gap-xlarge) sm:grid-cols-2 lg:grid-cols-4">
-          {projects.map((project) => (
-            <li key={project.projectId}>
-              <ProjectCard
-                name={project.name}
-                company={project.clientName ?? undefined}
-                date={
-                  project.criteriaVersionStatus === "CONFIRMED"
-                    ? formatDateTime(project.createdAt)
-                    : "제작 기준 미확정"
-                }
-                onClick={() =>
-                  navigate(getProjectPath(project.projectId))
-                }
-              />
-            </li>
-          ))}
+          {projects.map((project) => {
+            const isDraft = project.criteriaVersionStatus === "DRAFT";
+
+            return (
+              <li key={project.projectId}>
+                <ProjectCard
+                  name={project.name}
+                  company={project.clientName ?? undefined}
+                  date={isDraft ? "제작 기준 미확정" : formatDateTime(project.createdAt)}
+                  aria-haspopup={isDraft ? "dialog" : undefined}
+                  onClick={() => handleProjectClick(project)}
+                />
+              </li>
+            );
+          })}
         </ul>
       )}
-      {isCreateModalOpen && (
-        <ProjectCreateModal onClose={() => setIsCreateModalOpen(false)} />
+      {modalEntry && (
+        <ProjectModalFlow
+          key={modalEntry.mode === "create" ? "create" : modalEntry.projectId}
+          entry={modalEntry}
+          onClose={() => setModalEntry(null)}
+          onExtractionComplete={refreshProjects}
+        />
+      )}
+      {reviewError && (
+        <Snackbar
+          message={reviewError.message}
+          onRetry={() => void openProjectReview(reviewError.projectId)}
+          onClose={() => setReviewError(null)}
+          className="fixed top-16 right-(--grid-page-margin) z-10"
+        />
       )}
     </main>
   );

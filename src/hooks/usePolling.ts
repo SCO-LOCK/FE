@@ -10,7 +10,7 @@ interface PollingOptions<Key, Result> {
   onError: (error: unknown) => void;
 }
 
-export default function usePolling<Key extends string | number, Result>({
+export default function usePolling<Key, Result>({
   key,
   intervalMs,
   request,

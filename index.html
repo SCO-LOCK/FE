@@ -11,6 +11,21 @@
       href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&amp;family=Noto+Sans+KR:wght@400..600&amp;display=swap"
     />
     <title>SCO/LOCK</title>
+    <script type="module">
+      const projectId = import.meta.env.VITE_CLARITY_PROJECT_ID?.trim();
+
+      if (projectId && !window.clarity) {
+        window.clarity = function () {
+          (window.clarity.q ??= []).push(arguments);
+        };
+
+        const script = document.createElement("script");
+        script.async = true;
+        script.src =
+          "https://www.clarity.ms/tag/" + encodeURIComponent(projectId);
+        document.head.appendChild(script);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
