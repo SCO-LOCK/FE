@@ -46,9 +46,10 @@ export default function ProjectModalFlow({
       : { step: "review", projectId: entry.projectId, items: entry.items },
   );
   const startControllerRef = useRef<AbortController | null>(null);
+  const pollingRun = state.step === "polling" ? state : null;
 
   const stopPolling = usePolling({
-    key: state.step === "polling" ? state : null,
+    key: pollingRun,
     intervalMs: POLLING_INTERVAL_MS,
     request: ({ projectId, extractionRunId }, signal) =>
       getCriteriaExtraction(projectId, extractionRunId, signal),
@@ -65,9 +66,12 @@ export default function ProjectModalFlow({
       }
     },
     onError: (error) => {
+      if (!pollingRun) return;
+
       setState({
         step: "error",
         message: error instanceof ApiError ? error.message : "제작 기준 추출 상태를 확인하지 못했어요.",
+        retry: () => setState(pollingRun),
       });
     },
   });
