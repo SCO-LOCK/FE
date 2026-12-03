@@ -49,6 +49,11 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
 
   useEffect(() => () => createControllerRef.current?.abort(), []);
 
+  function dismissSnackbar() {
+    setCreateError("");
+    setShowValidationErrors(false);
+  }
+
   function openConfirmation() {
     setCreateError("");
     setHasSubmitted(true);
@@ -101,7 +106,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
     if (!selectedFiles?.length) return;
 
     const selected = Array.from(selectedFiles);
-    setShowValidationErrors(false);
+    dismissSnackbar();
     setFiles((previous) => [...previous, ...selected]);
   }
 
@@ -110,7 +115,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
       <form
         noValidate
         className="modal-grid-content flex flex-col gap-(--gap-3xlarge)"
-        onChange={() => setShowValidationErrors(false)}
+        onChange={dismissSnackbar}
         onSubmit={(event) => {
           event.preventDefault();
           openConfirmation();
@@ -247,7 +252,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
                           key={`${file.name}-${file.lastModified}-${index}`}
                           file={file}
                           onRemove={() => {
-                            setShowValidationErrors(false);
+                            dismissSnackbar();
                             setFiles((previous) =>
                               previous.filter(
                                 (_, fileIndex) => fileIndex !== index,
@@ -318,10 +323,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
           <Snackbar
             message={snackbarMessage}
             onRetry={createError ? openConfirmation : undefined}
-            onClose={() => {
-              setCreateError("");
-              setShowValidationErrors(false);
-            }}
+            onClose={dismissSnackbar}
             className="pointer-events-auto"
           />
         </div>
