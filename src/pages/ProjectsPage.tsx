@@ -16,7 +16,8 @@ export default function ProjectsPage() {
   const [modalEntry, setModalEntry] = useState<ProjectModalEntry | null>(null);
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [listRevision, setListRevision] = useState(0);
-  const [reviewError, setReviewError] = useState("");
+  const [listError, setListError] = useState("");
+  const [reviewError, setReviewError] = useState<{ projectId: number; message: string } | null>(null);
   const reviewController = useRef<AbortController | null>(null);
 
   useEffect(() => () => reviewController.current?.abort(), []);
@@ -31,8 +32,10 @@ export default function ProjectsPage() {
         if (signal.aborted) return;
 
         setProjects(result);
-      } catch {
-        // TODO: 로딩, 에러 화면은 디자인 확정 후 추가
+      } catch (error) {
+        if (!signal.aborted) {
+          setListError(error instanceof ApiError ? error.message : "프로젝트 목록을 불러오지 못했어요.");
+        }
       }
     }
 
@@ -41,14 +44,14 @@ export default function ProjectsPage() {
     return () => controller.abort();
   }, [listRevision]);
 
-  async function handleProjectClick({ projectId, criteriaVersionStatus }: Project) {
-    reviewController.current?.abort();
-    setReviewError("");
+  function refreshProjects() {
+    setListError("");
+    setListRevision((revision) => revision + 1);
+  }
 
-    if (criteriaVersionStatus !== "DRAFT") {
-      navigate(getProjectPath(projectId));
-      return;
-    }
+  async function openProjectReview(projectId: number) {
+    reviewController.current?.abort();
+    setReviewError(null);
 
     const controller = new AbortController();
     reviewController.current = controller;
@@ -59,11 +62,24 @@ export default function ProjectsPage() {
       if (!signal.aborted) setModalEntry({ mode: "review", projectId, items });
     } catch (error) {
       if (!signal.aborted) {
-        setReviewError(error instanceof ApiError ? error.message : "제작 기준을 불러오지 못했어요.");
+        setReviewError({
+          projectId,
+          message: error instanceof ApiError ? error.message : "제작 기준을 불러오지 못했어요.",
+        });
       }
     } finally {
       if (reviewController.current === controller) reviewController.current = null;
     }
+  }
+
+  function handleProjectClick({ projectId, criteriaVersionStatus }: Project) {
+    if (criteriaVersionStatus === "DRAFT") {
+      void openProjectReview(projectId);
+      return;
+    }
+
+    reviewController.current?.abort();
+    navigate(getProjectPath(projectId));
   }
 
   return (
@@ -82,7 +98,7 @@ export default function ProjectsPage() {
           aria-haspopup="dialog"
           onClick={() => {
             reviewController.current?.abort();
-            setReviewError("");
+            setReviewError(null);
             setModalEntry({ mode: "create" });
           }}
         >
@@ -90,6 +106,14 @@ export default function ProjectsPage() {
         </ActionButton>
       </div>
 
+      {listError && (
+        <Snackbar
+          message={listError}
+          onRetry={refreshProjects}
+          onClose={() => setListError("")}
+          className="col-span-full"
+        />
+      )}
       {projects && projects.length === 0 && (
         <p className="col-span-full flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
           아직 등록된 프로젝트가 없어요.
@@ -107,7 +131,7 @@ export default function ProjectsPage() {
                   company={project.clientName ?? undefined}
                   date={isDraft ? "제작 기준 미확정" : formatDateTime(project.createdAt)}
                   aria-haspopup={isDraft ? "dialog" : undefined}
-                  onClick={() => void handleProjectClick(project)}
+                  onClick={() => handleProjectClick(project)}
                 />
               </li>
             );
@@ -119,13 +143,14 @@ export default function ProjectsPage() {
           key={modalEntry.mode === "create" ? "create" : modalEntry.projectId}
           entry={modalEntry}
           onClose={() => setModalEntry(null)}
-          onExtractionComplete={() => setListRevision((revision) => revision + 1)}
+          onExtractionComplete={refreshProjects}
         />
       )}
       {reviewError && (
         <Snackbar
-          message={reviewError}
-          onClose={() => setReviewError("")}
+          message={reviewError.message}
+          onRetry={() => void openProjectReview(reviewError.projectId)}
+          onClose={() => setReviewError(null)}
           className="fixed top-16 right-(--grid-page-margin) z-10"
         />
       )}

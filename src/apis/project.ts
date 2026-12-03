@@ -32,10 +32,14 @@ export async function getProjects(signal?: AbortSignal): Promise<Project[]> {
   return projects;
 }
 
-export async function startCriteriaExtraction(projectId: number, signal?: AbortSignal) {
+export async function startCriteriaExtraction(
+  projectId: number,
+  idempotencyKey: string,
+  signal?: AbortSignal,
+) {
   const data = await fetchData<StartCriteriaExtractionData>(
     `/projects/${projectId}/criteria/extractions`,
-    { method: "POST", signal },
+    { method: "POST", headers: { "Idempotency-Key": idempotencyKey }, signal },
   );
 
   if (!Number.isSafeInteger(data.extractionRunId) || data.extractionRunId <= 0) {

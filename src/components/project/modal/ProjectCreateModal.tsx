@@ -49,6 +49,17 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
 
   useEffect(() => () => createControllerRef.current?.abort(), []);
 
+  function openConfirmation() {
+    setCreateError("");
+    setHasSubmitted(true);
+    if (!projectSubmissionSchema.safeParse(projectData).success) {
+      setShowValidationErrors(true);
+      return;
+    }
+
+    setIsConfirmOpen(true);
+  }
+
   async function handleCreateProject() {
     if (createControllerRef.current) return;
 
@@ -102,14 +113,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
         onChange={() => setShowValidationErrors(false)}
         onSubmit={(event) => {
           event.preventDefault();
-          setCreateError("");
-          setHasSubmitted(true);
-          if (!projectSubmissionSchema.safeParse(projectData).success) {
-            setShowValidationErrors(true);
-            return;
-          }
-
-          setIsConfirmOpen(true);
+          openConfirmation();
         }}
       >
         <div className="flex shrink-0 flex-col gap-9">
@@ -313,6 +317,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
         <div className="pointer-events-none absolute inset-x-(--measurement-36) top-(--measurement-36) z-10 flex justify-end">
           <Snackbar
             message={snackbarMessage}
+            onRetry={createError ? openConfirmation : undefined}
             onClose={() => {
               setCreateError("");
               setShowValidationErrors(false);

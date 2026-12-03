@@ -24,7 +24,7 @@ type ProjectModalStep =
   | { step: "starting" }
   | { step: "polling"; projectId: number; extractionRunId: number }
   | ({ step: "review" } & ProjectReview)
-  | { step: "error"; message: string };
+  | { step: "error"; message: string; retry?: () => void };
 
 const POLLING_INTERVAL_MS = 2500;
 const EXTRACTION_ERROR_MESSAGE = "제작 기준을 추출하지 못했어요.";
@@ -58,7 +58,10 @@ export default function ProjectModalFlow({
         setState({ step: "review", projectId, items: extraction.items });
         onExtractionComplete?.();
       } else {
-        setState({ step: "error", message: extraction.message || EXTRACTION_ERROR_MESSAGE });
+        setState({
+          step: "error",
+          message: extraction.message || EXTRACTION_ERROR_MESSAGE,
+        });
       }
     },
     onError: (error) => {
@@ -71,26 +74,41 @@ export default function ProjectModalFlow({
 
   useEffect(() => () => startControllerRef.current?.abort(), []);
 
-  async function handleProjectCreated(projectId: number) {
+  async function handleProjectCreated(projectId: number, idempotencyKey = crypto.randomUUID()) {
+    if (startControllerRef.current) return;
+    if (!Number.isSafeInteger(projectId) || projectId <= 0) {
+      setState({ step: "error", message: "프로젝트 ID를 받지 못했어요." });
+      return;
+    }
+
     setState({ step: "starting" });
 
     const controller = new AbortController();
     startControllerRef.current = controller;
     try {
-      if (!Number.isSafeInteger(projectId) || projectId <= 0) {
-        throw new Error("프로젝트 ID를 받지 못했어요.");
-      }
-      const { extractionRunId } = await startCriteriaExtraction(projectId, controller.signal);
+      const { extractionRunId } = await startCriteriaExtraction(
+        projectId,
+        idempotencyKey,
+        controller.signal,
+      );
       if (controller.signal.aborted) return;
 
       setState({ step: "polling", projectId, extractionRunId });
     } catch (error) {
-      if (!controller.signal.aborted) {
-        setState({
-          step: "error",
-          message: error instanceof Error ? error.message : EXTRACTION_ERROR_MESSAGE,
-        });
-      }
+      if (controller.signal.aborted) return;
+
+      const isExtractionLimitReached =
+        error instanceof ApiError &&
+        error.status === 429 &&
+        error.code === "RATE_LIMIT_EXCEEDED";
+
+      setState({
+        step: "error",
+        message: error instanceof ApiError ? error.message : EXTRACTION_ERROR_MESSAGE,
+        retry: isExtractionLimitReached
+          ? undefined
+          : () => void handleProjectCreated(projectId, idempotencyKey),
+      });
     } finally {
       startControllerRef.current = null;
     }
@@ -131,6 +149,7 @@ export default function ProjectModalFlow({
       return (
         <Snackbar
           message={state.message}
+          onRetry={state.retry}
           onClose={onClose}
           className="fixed top-16 right-(--grid-page-margin) z-10"
         />

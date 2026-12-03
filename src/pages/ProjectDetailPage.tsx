@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
+import { ApiError } from "../apis/apiClient";
 import { getProject } from "../apis/project";
 import { getClientRequests } from "../apis/requestAnalysis";
 import ArrowLineIcon from "../assets/icons/ArrowLineIcon";
 import ActionButton from "../components/common/ActionButton";
 import IconTextButton from "../components/common/IconTextButton";
 import RequestTable from "../components/common/RequestTable";
+import Snackbar from "../components/common/Snackbar";
 import { parseRouteId, PATHS } from "../routes/paths";
 import type { ClientRequestSummary } from "../types/clientRequest";
 import type { ProjectDetail } from "../types/project";
@@ -18,6 +20,8 @@ interface ProjectRequestsProps {
 function ProjectRequests({ projectId }: ProjectRequestsProps) {
   const navigate = useNavigate();
   const [requests, setRequests] = useState<ClientRequestSummary[] | null>(null);
+  const [requestError, setRequestError] = useState("");
+  const [requestRevision, setRequestRevision] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -29,15 +33,17 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
         if (signal.aborted) return;
 
         setRequests(result);
-      } catch {
-        // TODO: 로딩, 에러 화면은 디자인 확정 후 추가
+      } catch (error) {
+        if (!signal.aborted) {
+          setRequestError(error instanceof ApiError ? error.message : "요청 내역을 불러오지 못했어요.");
+        }
       }
     }
 
     void loadRequests();
 
     return () => controller.abort();
-  }, [projectId]);
+  }, [projectId, requestRevision]);
 
   function handleRowClick(requestId: number) {
     const request = requests?.find((item) => item.requestId === requestId);
@@ -48,6 +54,19 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
     }
 
     navigate(`${PATHS.request}?projectId=${projectId}`);
+  }
+
+  if (requestError) {
+    return (
+      <Snackbar
+        message={requestError}
+        onRetry={() => {
+          setRequestError("");
+          setRequestRevision((revision) => revision + 1);
+        }}
+        onClose={() => setRequestError("")}
+      />
+    );
   }
 
   if (!requests) return null;
@@ -71,6 +90,8 @@ interface ProjectDetailContentProps {
 function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   const navigate = useNavigate();
   const [project, setProject] = useState<ProjectDetail | null>(null);
+  const [projectError, setProjectError] = useState("");
+  const [projectRevision, setProjectRevision] = useState(0);
   const requestPath = `${PATHS.request}?projectId=${projectId}`;
 
   useEffect(() => {
@@ -83,17 +104,22 @@ function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
         if (signal.aborted) return;
 
         setProject(result);
-      } catch {
+      } catch (error) {
         if (signal.aborted) return;
 
-        navigate(PATHS.projects, { replace: true });
+        if (error instanceof ApiError && error.code === "PROJECT404") {
+          navigate(PATHS.projects, { replace: true });
+          return;
+        }
+
+        setProjectError(error instanceof ApiError ? error.message : "프로젝트 정보를 불러오지 못했어요.");
       }
     }
 
     void loadProject();
 
     return () => controller.abort();
-  }, [navigate, projectId]);
+  }, [navigate, projectId, projectRevision]);
 
   return (
     <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
@@ -131,6 +157,17 @@ function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
         </div>
       </div>
 
+      {projectError && (
+        <Snackbar
+          message={projectError}
+          onRetry={() => {
+            setProjectError("");
+            setProjectRevision((revision) => revision + 1);
+          }}
+          onClose={() => setProjectError("")}
+          className="col-span-full"
+        />
+      )}
       <section aria-label="요청 내역" className="col-span-full">
         <ProjectRequests projectId={projectId} />
       </section>
