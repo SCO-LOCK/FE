@@ -144,6 +144,7 @@ export default function ProjectsPage() {
           entry={modalEntry}
           onClose={() => setModalEntry(null)}
           onExtractionComplete={refreshProjects}
+          onCriteriaConfirmed={refreshProjects}
         />
       )}
       {reviewError && (

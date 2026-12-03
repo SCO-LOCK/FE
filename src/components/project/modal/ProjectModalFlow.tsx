@@ -33,12 +33,14 @@ interface ProjectModalFlowProps {
   entry: ProjectModalEntry;
   onClose: () => void;
   onExtractionComplete?: () => void;
+  onCriteriaConfirmed?: () => void;
 }
 
 export default function ProjectModalFlow({
   entry,
   onClose,
   onExtractionComplete,
+  onCriteriaConfirmed,
 }: ProjectModalFlowProps) {
   const [state, setState] = useState<ProjectModalStep>(() =>
     entry.mode === "create"
@@ -141,12 +143,17 @@ export default function ProjectModalFlow({
       return (
         <ProjectCriteriaModal
           key={state.projectId}
+          projectId={state.projectId}
           initialItems={state.items.map((item) => ({
             id: String(item.itemId ?? item.id),
             label: item.title,
             value: item.content,
           }))}
           onClose={onClose}
+          onConfirmed={() => {
+            onCriteriaConfirmed?.();
+            onClose();
+          }}
         />
       );
     case "error":

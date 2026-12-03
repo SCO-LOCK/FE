@@ -1,4 +1,5 @@
 import type {
+  ConfirmCriteriaBody,
   CreateProjectBody,
   CreateProjectData,
   CriteriaExtractionData,
@@ -8,7 +9,7 @@ import type {
   ProjectListData,
   StartCriteriaExtractionData,
 } from "../types/project";
-import { fetchData } from "./apiClient";
+import { fetchData, sendRequest } from "./apiClient";
 
 export function createProject(
   { name, clientName, criteriaText, file }: CreateProjectBody,
@@ -69,4 +70,17 @@ export function getProjectCriteria(projectId: number, signal?: AbortSignal) {
 
 export function getProject(projectId: number, signal?: AbortSignal): Promise<ProjectDetail> {
   return fetchData<ProjectDetail>(`/projects/${projectId}`, { cache: "no-store", signal });
+}
+
+export function confirmProjectCriteria(
+  projectId: number,
+  body: ConfirmCriteriaBody,
+  signal?: AbortSignal,
+) {
+  return sendRequest(`/projects/${projectId}/criteria/confirm`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
 }

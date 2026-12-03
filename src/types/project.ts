@@ -51,3 +51,13 @@ export interface ProjectCriteriaData {
   status: CriteriaVersionStatus;
   items: ProjectCriteriaItem[];
 }
+
+export interface ConfirmCriteriaItem {
+  id: number;
+  title: string;
+  content: string;
+}
+
+export interface ConfirmCriteriaBody {
+  items: ConfirmCriteriaItem[];
+}
