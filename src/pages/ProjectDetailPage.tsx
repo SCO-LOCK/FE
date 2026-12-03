@@ -64,11 +64,11 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
   return <RequestTable rows={rows} onRowClick={handleRowClick} />;
 }
 
-interface ProjectHomeProps {
+interface ProjectDetailContentProps {
   projectId: number;
 }
 
-function ProjectHome({ projectId }: ProjectHomeProps) {
+function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   const navigate = useNavigate();
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const requestPath = `${PATHS.request}?projectId=${projectId}`;
@@ -138,7 +138,7 @@ function ProjectHome({ projectId }: ProjectHomeProps) {
   );
 }
 
-export default function ProjectHomePage() {
+export default function ProjectDetailPage() {
   const [searchParams] = useSearchParams();
   const projectId = parseRouteId(searchParams.get("projectId"));
 
@@ -146,5 +146,5 @@ export default function ProjectHomePage() {
     return <Navigate to={PATHS.projects} replace />;
   }
 
-  return <ProjectHome key={projectId} projectId={projectId} />;
+  return <ProjectDetailContent key={projectId} projectId={projectId} />;
 }
