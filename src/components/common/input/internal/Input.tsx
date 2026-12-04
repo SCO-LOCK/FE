@@ -4,12 +4,14 @@ import Count from "./Count";
 type InputProps = Omit<ComponentPropsWithRef<"input">, "children" | "type"> & {
   showErrorBackground?: boolean;
   showCharacterCount?: boolean;
+  maskInClarity?: boolean;
   type?: "text" | "email" | "password" | "search" | "tel" | "url" | "number";
 };
 
 export default function Input({
   showErrorBackground = false,
   showCharacterCount = false,
+  maskInClarity = false,
   maxLength,
   type = "text",
   className = "",
@@ -41,7 +43,14 @@ export default function Input({
         aria-describedby={description}
         className="type-input-medium-soft h-full min-w-0 flex-1 truncate bg-transparent text-fg-neutral-primary placeholder:text-fg-neutral-placeholder placeholder:opacity-100 focus:outline-hidden"
       />
-      {hasCount && <Count id={countId} current={count} max={maxLength} />}
+      {hasCount && (
+        <Count
+          id={countId}
+          current={count}
+          max={maxLength}
+          data-clarity-unmask={maskInClarity ? "true" : undefined}
+        />
+      )}
     </div>
   );
 }

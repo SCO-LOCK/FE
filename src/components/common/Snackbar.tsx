@@ -6,6 +6,7 @@ import IconTextButton from "./IconTextButton";
 interface SnackbarProps extends ComponentPropsWithoutRef<"div"> {
   message: string;
   variant?: "success" | "error";
+  maskMessageInClarity?: boolean;
   retryLabel?: string;
   onRetry?: () => void;
   onClose?: () => void;
@@ -14,6 +15,7 @@ interface SnackbarProps extends ComponentPropsWithoutRef<"div"> {
 export default function Snackbar({
   message,
   variant = "error",
+  maskMessageInClarity = false,
   retryLabel = "다시 시도",
   onRetry,
   onClose,
@@ -22,6 +24,7 @@ export default function Snackbar({
 }: SnackbarProps) {
   return (
     <div
+      data-clarity-unmask={maskMessageInClarity ? undefined : "true"}
       className={`flex w-full max-w-[min(448px,calc(100vw-2rem))] items-center gap-[var(--gap-small)]
         rounded-[var(--radius-small)] bg-bg-neutral-inverse
         py-[var(--padding-large)] px-[var(--padding-xlarge)] ${className}`}
@@ -32,6 +35,7 @@ export default function Snackbar({
       )}
 
       <p
+        data-clarity-mask={maskMessageInClarity ? "true" : undefined}
         role={variant === "success" ? "status" : "alert"}
         className="min-w-0 flex-1 wrap-break-word type-body-medium text-fg-neutral-inverse"
       >
@@ -39,7 +43,7 @@ export default function Snackbar({
       </p>
 
       {variant === "error" && onRetry && (
-        <div className="flex h-6 shrink-0 items-center">
+        <div data-clarity-unmask="true" className="flex h-6 shrink-0 items-center">
           <IconTextButton
             size="medium"
             label={retryLabel}

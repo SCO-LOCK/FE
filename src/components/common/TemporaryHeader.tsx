@@ -26,6 +26,7 @@ export default function TemporaryHeader({
   return (
     <header
       lang="ko"
+      data-clarity-unmask="true"
       className={`flex shrink-0 items-center justify-between bg-bg-neutral-default text-fg-neutral-primary ${headerLayout}`}
     >
       <a

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ApiError } from "../../../apis/apiClient";
 import { createProject } from "../../../apis/project";
 import UploadIcon from "../../../assets/icons/upload-icon.svg?react";
+import { trackEvent } from "../../../utils/trackEvent";
 import ActionButton from "../../common/ActionButton";
 import ConfirmModal from "../../common/modal/ConfirmModal";
 import ErrorMessage from "../../common/ErrorMessage";
@@ -89,6 +90,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
 
       if (controller.signal.aborted) return;
 
+      trackEvent("project_created");
       onCreated(projectId);
     } catch (error) {
       if (!controller.signal.aborted) {
@@ -122,12 +124,13 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
         }}
       >
         <div className="flex shrink-0 flex-col gap-9">
-          <h2 className="type-heading-primary text-fg-neutral-primary">
+          <h2 data-clarity-unmask="true" className="type-heading-primary text-fg-neutral-primary">
             새 프로젝트 만들기
           </h2>
           <div className="flex flex-col gap-12">
             <InputField
               label="프로젝트명"
+              maskInClarity
               labelClassName="type-heading-tertiary"
               required
               errorMessage={fieldErrors?.projectName?.[0]}
@@ -147,6 +150,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
             />
             <InputField
               label="클라이언트/회사"
+              maskInClarity
               labelClassName="type-heading-tertiary"
               errorMessage={fieldErrors?.clientName?.[0]}
               errorStyle={errorStyle}
@@ -169,7 +173,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
               aria-describedby={contentError ? contentErrorId : undefined}
               className="flex flex-col gap-(--gap-medium)"
             >
-              <div className="flex flex-col gap-(--gap-xsmall)">
+              <div data-clarity-unmask="true" className="flex flex-col gap-(--gap-xsmall)">
                 <h3
                   id={contentId}
                   className="flex gap-(--gap-xsmall) type-heading-tertiary text-fg-neutral-primary"
@@ -191,6 +195,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
               <div className="flex flex-col gap-(--gap-3xlarge)">
                 <div className="flex flex-col gap-(--gap-medium)">
                   <div
+                    data-clarity-unmask="true"
                     className="flex min-h-[201px] flex-col items-center justify-center gap-(--gap-large)
                       rounded-(--radius-small) bg-bg-neutral-weak px-(--padding-xlarge) py-(--padding-large)"
                     onDragOver={(event) => event.preventDefault()}
@@ -207,6 +212,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
                     <input
                       ref={fileInputRef}
                       type="file"
+                      data-clarity-mask="true"
                       accept={ATTACHMENT_ACCEPT}
                       multiple
                       hidden
@@ -229,6 +235,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
 
                   <p
                     role="status"
+                    data-clarity-unmask="true"
                     className="flex gap-(--gap-xsmall) type-body-small text-fg-neutral-primary"
                   >
                     <span
@@ -244,6 +251,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
                   </p>
                   {files.length > 0 && (
                     <ul
+                      data-clarity-mask="true"
                       aria-label="선택한 파일"
                       className="flex flex-col gap-(--gap-xsmall)"
                     >
@@ -268,6 +276,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
                 <InputField
                   variant="textarea"
                   label="텍스트로 입력하기"
+                  maskInClarity
                   labelClassName="type-action-medium-strong py-[3px]"
                   errorMessage={fieldErrors?.description?.[0]}
                   errorStyle={errorStyle}
@@ -290,7 +299,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
           </div>
         </div>
 
-        <div className="mt-auto flex shrink-0 justify-end gap-(--gap-large)">
+        <div data-clarity-unmask="true" className="mt-auto flex shrink-0 justify-end gap-(--gap-large)">
           <ActionButton size="large" className="h-12" onClick={onClose}>
             나가기
           </ActionButton>
@@ -322,6 +331,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
         <div className="pointer-events-none absolute inset-x-(--measurement-36) top-(--measurement-36) z-10 flex justify-end">
           <Snackbar
             message={snackbarMessage}
+            maskMessageInClarity={Boolean(createError)}
             onRetry={createError ? openConfirmation : undefined}
             onClose={dismissSnackbar}
             className="pointer-events-auto"

@@ -16,6 +16,7 @@ import IconTextButton from "../components/common/IconTextButton";
 import { InputField } from "../components/common/input";
 import Snackbar from "../components/common/Snackbar";
 import usePolling from "../hooks/usePolling";
+import { trackEvent } from "../utils/trackEvent";
 import AnalysisPageLayout from "../layout/AnalysisPageLayout";
 import { parseRouteId, PATHS } from "../routes/paths";
 import type { ClientRequest } from "../types/clientRequest";
@@ -72,6 +73,8 @@ function RequestForm({ projectId }: RequestFormProps) {
         setAnalysisError(ANALYSIS_ERROR_MESSAGE);
         return;
       }
+
+      if (analysis.status === "COMPLETED") trackEvent("client_request_analysis_completed");
 
       await navigate(
         `${PATHS.result}?projectId=${projectId}&analysisId=${analysisId}`,
@@ -188,7 +191,7 @@ function RequestForm({ projectId }: RequestFormProps) {
           />
         }
         guide={
-          <div id={howToId} hidden={!isHowToOpen} className="w-full">
+          <div data-clarity-unmask="true" id={howToId} hidden={!isHowToOpen} className="w-full">
             <HowToCard
               onClose={() => {
                 setIsHowToOpen(false);
@@ -214,6 +217,7 @@ function RequestForm({ projectId }: RequestFormProps) {
         <section className="flex flex-col gap-(--gap-large)">
           <h2
             id="request-title"
+            data-clarity-unmask="true"
             className="flex gap-(--gap-small) type-heading-secondary text-fg-neutral-primary"
           >
             클라이언트 요청사항
@@ -225,6 +229,7 @@ function RequestForm({ projectId }: RequestFormProps) {
           <InputField
             variant="textarea"
             required
+            maskInClarity
             errorMessage={isOverLimit ? REQUEST_TEXT_LIMIT_MESSAGE : errorMessage}
             inputProps={{
               "aria-labelledby": "request-title",

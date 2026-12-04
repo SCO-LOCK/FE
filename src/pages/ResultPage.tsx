@@ -98,19 +98,21 @@ function AnalysisResult({ analysisId, projectId, initialAnalysis }: AnalysisResu
       >
         {queryError && (
           <div className="flex flex-col items-start gap-(--gap-medium)">
-            <p role="alert" className="type-body-medium text-fg-accent-negative">{queryError}</p>
-            <ActionButton onClick={handleRetry}>다시 시도</ActionButton>
+            <p data-clarity-mask="true" role="alert" className="type-body-medium text-fg-accent-negative">
+              {queryError}
+            </p>
+            <ActionButton data-clarity-unmask="true" onClick={handleRetry}>다시 시도</ActionButton>
           </div>
         )}
 
         {!queryError && !analysis && (
-          <p role="status" className="type-body-medium text-fg-neutral-secondary">
+          <p data-clarity-unmask="true" role="status" className="type-body-medium text-fg-neutral-secondary">
             분석 결과를 불러오고 있어요.
           </p>
         )}
 
         {!queryError && isWaitingForAnalysis && (
-          <div className="flex flex-col items-start gap-(--gap-medium)">
+          <div data-clarity-unmask="true" className="flex flex-col items-start gap-(--gap-medium)">
             <p role="status" className="type-body-medium text-fg-neutral-secondary">
               아직 분석 중이에요.
             </p>
@@ -119,14 +121,14 @@ function AnalysisResult({ analysisId, projectId, initialAnalysis }: AnalysisResu
         )}
 
         {analysis?.status === 'FAILED' && (
-          <p role="alert" className="type-body-medium text-fg-accent-negative">
+          <p data-clarity-mask="true" role="alert" className="type-body-medium text-fg-accent-negative">
             {analysis.message || ANALYSIS_FAILED_MESSAGE}
           </p>
         )}
 
         {completedAnalysis && items && (
           <section className="flex flex-col gap-(--gap-large)">
-            <h2 className="flex gap-(--gap-small) type-heading-secondary text-fg-neutral-primary">
+            <h2 data-clarity-unmask="true" className="flex gap-(--gap-small) type-heading-secondary text-fg-neutral-primary">
               제작 전에 확인해야 할 사항
               <span className="text-fg-accent-notice">
                 {completedAnalysis.reviewCount ?? items.length}
@@ -134,11 +136,11 @@ function AnalysisResult({ analysisId, projectId, initialAnalysis }: AnalysisResu
             </h2>
 
             {items.length === 0 ? (
-              <p className="flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
+              <p data-clarity-unmask="true" className="flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
                 추가로 확인할 중요한 내용을 찾지 못했어요.
               </p>
             ) : (
-              <div className="flex flex-col gap-(--gap-xlarge)">
+              <div data-clarity-mask="true" className="flex flex-col gap-(--gap-xlarge)">
                 {items.map((item) => {
                   const suggestedQuestion = item.suggestedQuestion;
 

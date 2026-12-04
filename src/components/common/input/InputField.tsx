@@ -4,7 +4,7 @@ import ErrorMessage from "../ErrorMessage";
 import Input from "./internal/Input";
 import InputArea from "./internal/InputArea";
 
-type SharedInputProp = "id" | "required" | "showErrorBackground";
+type SharedInputProp = "id" | "required" | "showErrorBackground" | "maskInClarity";
 
 type InputFieldProps = {
   id?: string;
@@ -15,6 +15,7 @@ type InputFieldProps = {
   errorStyle?: "field" | "message";
   className?: string;
   labelClassName?: string;
+  maskInClarity?: boolean;
 } & (
   | {
       variant?: "input";
@@ -42,6 +43,7 @@ export default function InputField(props: InputFieldProps) {
     errorStyle = props.variant === "textarea" ? "message" : "field",
     className = "",
     labelClassName = "type-body-small-strong",
+    maskInClarity = false,
   } = props;
   const errorId = `${id}-error`;
   const descriptionId = props.inputProps?.["aria-describedby"];
@@ -68,12 +70,17 @@ export default function InputField(props: InputFieldProps) {
       (ariaInvalid === true || ariaInvalid === "true"),
     "aria-invalid": ariaInvalid,
     "aria-describedby": describedBy,
+    maskInClarity,
   };
 
   return (
-    <div className={`flex min-w-0 flex-col gap-(--gap-small) ${className}`}>
+    <div
+      data-clarity-mask={maskInClarity ? "true" : undefined}
+      className={`flex min-w-0 flex-col gap-(--gap-small) ${className}`}
+    >
       {hasVisibleLabel && (
         <label
+          data-clarity-unmask={maskInClarity ? "true" : undefined}
           htmlFor={id}
           className={`flex items-baseline gap-(--gap-xsmall) text-fg-neutral-primary ${labelClassName}`}
         >

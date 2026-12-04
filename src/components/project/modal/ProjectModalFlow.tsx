@@ -5,6 +5,7 @@ import { getCriteriaExtraction, startCriteriaExtraction } from "../../../apis/pr
 import loadingAnimation from "../../../assets/lottie/loading.json";
 import usePolling from "../../../hooks/usePolling";
 import type { CriteriaExtractionData } from "../../../types/project";
+import { trackEvent } from "../../../utils/trackEvent";
 import AnalysisModal from "../../common/modal/AnalysisModal";
 import Snackbar from "../../common/Snackbar";
 import ProjectCreateModal from "./ProjectCreateModal";
@@ -49,6 +50,7 @@ export default function ProjectModalFlow({
   );
   const startControllerRef = useRef<AbortController | null>(null);
   const pollingRun = state.step === "polling" ? state : null;
+  const isWaitingForExtraction = state.step === "starting" || state.step === "polling";
 
   const stopPolling = usePolling({
     key: pollingRun,
@@ -79,6 +81,10 @@ export default function ProjectModalFlow({
   });
 
   useEffect(() => () => startControllerRef.current?.abort(), []);
+
+  useEffect(() => {
+    if (isWaitingForExtraction) trackEvent("criteria_extraction_wait_opened");
+  }, [isWaitingForExtraction]);
 
   async function handleProjectCreated(projectId: number, idempotencyKey = crypto.randomUUID()) {
     if (startControllerRef.current) return;
@@ -132,6 +138,7 @@ export default function ProjectModalFlow({
           description="입력한 프로젝트 정보를 바탕으로 제작 기준을 정리 중이에요."
           cancelLabel="분석 대기 닫기"
           onCancel={() => {
+            trackEvent("criteria_extraction_wait_dismissed");
             startControllerRef.current?.abort();
             stopPolling();
             onClose();
@@ -160,6 +167,7 @@ export default function ProjectModalFlow({
       return (
         <Snackbar
           message={state.message}
+          maskMessageInClarity
           onRetry={state.retry}
           onClose={onClose}
           className="fixed top-16 right-(--grid-page-margin) z-10"

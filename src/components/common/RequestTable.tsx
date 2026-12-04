@@ -45,8 +45,9 @@ export default function RequestTable({
   className = "",
 }: RequestTableProps) {
   return (
-    <div className={`flex flex-col ${className}`}>
+    <div data-clarity-mask="true" className={`flex flex-col ${className}`}>
       <div
+        data-clarity-unmask="true"
         className={`${GRID} type-body-medium rounded-(--radius-small) bg-(--palette-sco-lime-100) py-(--padding-small) text-fg-brand-secondary`}
       >
         <span className={COLUMN.title}>요청 내역</span>
@@ -56,7 +57,7 @@ export default function RequestTable({
       </div>
 
       {rows.length === 0 ? (
-        <p className="flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
+        <p data-clarity-unmask="true" className="flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
           아직 등록된 요청사항이 없어요.
         </p>
       ) : (
@@ -78,16 +79,19 @@ export default function RequestTable({
                   {truncate(row.title)}
                 </span>
                 <span
+                  data-clarity-unmask="true"
                   className={`${COLUMN.date} type-body-medium-soft text-fg-neutral-secondary`}
                 >
                   {row.date}
                 </span>
                 <span
+                  data-clarity-unmask="true"
                   className={`${COLUMN.time} type-body-medium-soft text-fg-neutral-secondary`}
                 >
                   {row.time}
                 </span>
                 <span
+                  data-clarity-unmask="true"
                   className={`${COLUMN.status} type-body-medium-strong ${label.color}`}
                 >
                   {label.text}

@@ -34,7 +34,7 @@ export default function ReportCardInteractive({
           aria-hidden="true"
           className="size-6 shrink-0 text-fg-neutral-secondary"
         />
-        <span className="sr-only">복사하기</span>
+        <span data-clarity-unmask="true" className="sr-only">복사하기</span>
       </span>
     </button>
   );

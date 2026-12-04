@@ -28,7 +28,7 @@ export default function AnalysisPageLayout({
   const navigate = useNavigate();
   const projectPath = getProjectPath(projectId);
   const [projectName, setProjectName] = useState('');
-  const projectLinkLabel = projectName.trim() || (projectId === null ? '내 프로젝트로' : '프로젝트 홈으로');
+  const fallbackLabel = projectId === null ? '내 프로젝트로' : '프로젝트 홈으로';
 
   useEffect(() => {
     if (projectId === null) return;
@@ -58,12 +58,13 @@ export default function AnalysisPageLayout({
         <IconTextButton
           size="large"
           icon={<ArrowLineIcon direction="left" />}
-          label={projectLinkLabel}
+          label={projectName.trim() || <span data-clarity-unmask="true">{fallbackLabel}</span>}
+          data-clarity-mask="true"
           onClick={() => navigate(projectPath)}
           className="-ml-2"
         />
 
-        <div className="flex min-h-11 w-full items-center justify-between gap-(--gap-large) pr-1">
+        <div data-clarity-unmask="true" className="flex min-h-11 w-full items-center justify-between gap-(--gap-large) pr-1">
           <Stepper
             steps={STEPS}
             currentStep={currentStep}
@@ -78,7 +79,7 @@ export default function AnalysisPageLayout({
 
       <div className="col-span-full flex min-w-0 flex-col gap-8 lg:col-span-10 lg:col-start-2">
         {children}
-        <div className="flex justify-end">{primaryAction}</div>
+        <div data-clarity-unmask="true" className="flex justify-end">{primaryAction}</div>
       </div>
     </main>
   );
