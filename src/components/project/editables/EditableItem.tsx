@@ -2,12 +2,12 @@ import { useRef, useState } from 'react';
 import EditIcon from '../../../assets/icons/edit-icon.svg?react';
 
 interface EditableItemProps {
-  label: string;
+  labelId: string;
   value: string;
   onChange: (value: string) => void;
 }
 
-export default function EditableItem({ label, value, onChange }: EditableItemProps) {
+export default function EditableItem({ labelId, value, onChange }: EditableItemProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -16,7 +16,8 @@ export default function EditableItem({ label, value, onChange }: EditableItemPro
       <div className="flex min-w-0 items-start gap-(--gap-small) border-b-[1.5px] border-border-neutral-default pb-(--padding-xsmall)">
         <textarea
           autoFocus
-          aria-label={`${label} 편집`}
+          aria-label="제작 기준 편집"
+          aria-describedby={labelId}
           placeholder="내용 입력"
           value={draft}
           onChange={(event) => setDraft(event.currentTarget.value)}
@@ -43,7 +44,8 @@ export default function EditableItem({ label, value, onChange }: EditableItemPro
     <button
       ref={buttonRef}
       type="button"
-      aria-label={`${label} 편집`}
+      aria-label="제작 기준 편집"
+      aria-describedby={labelId}
       onClick={() => setDraft(value)}
       className="flex w-full min-w-0 cursor-pointer items-start gap-(--gap-small) rounded-(--radius-small) bg-bg-interactive-transparent pb-(--padding-xsmall) text-left hover:bg-bg-interactive-transparent-hover active:bg-bg-interactive-transparent-pressed focus-visible:outline-2 focus-visible:outline-border-neutral-default"
     >

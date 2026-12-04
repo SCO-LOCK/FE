@@ -84,7 +84,7 @@ export default function ProjectsPage() {
 
   return (
     <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
-      <div className="col-span-full flex flex-wrap items-center gap-(--gap-large)">
+      <div data-clarity-unmask="true" className="col-span-full flex flex-wrap items-center gap-(--gap-large)">
         <div className="flex min-w-0 flex-1 flex-col gap-(--gap-small)">
           <h1 className="type-heading-primary text-fg-neutral-primary">내 프로젝트</h1>
           <p className="type-body-medium-soft text-fg-neutral-secondary">
@@ -109,18 +109,22 @@ export default function ProjectsPage() {
       {listError && (
         <Snackbar
           message={listError}
+          maskMessageInClarity
           onRetry={refreshProjects}
           onClose={() => setListError("")}
           className="col-span-full"
         />
       )}
       {projects && projects.length === 0 && (
-        <p className="col-span-full flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
+        <p data-clarity-unmask="true" className="col-span-full flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
           아직 등록된 프로젝트가 없어요.
         </p>
       )}
       {projects && projects.length > 0 && (
-        <ul className="col-span-full grid grid-cols-1 gap-(--gap-xlarge) sm:grid-cols-2 lg:grid-cols-4">
+        <ul
+          data-clarity-mask="true"
+          className="col-span-full grid grid-cols-1 gap-(--gap-xlarge) sm:grid-cols-2 lg:grid-cols-4"
+        >
           {projects.map((project) => {
             const isDraft = project.criteriaVersionStatus === "DRAFT";
 
@@ -150,6 +154,7 @@ export default function ProjectsPage() {
       {reviewError && (
         <Snackbar
           message={reviewError.message}
+          maskMessageInClarity
           onRetry={() => void openProjectReview(reviewError.projectId)}
           onClose={() => setReviewError(null)}
           className="fixed top-16 right-(--grid-page-margin) z-10"

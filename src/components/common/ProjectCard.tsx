@@ -30,12 +30,18 @@ export default function ProjectCard({
           {name}
         </span>
         {company && (
-          <span className="type-body-small truncate text-fg-neutral-secondary group-hover:text-fg-brand-secondary">
+          <span
+            data-clarity-unmask="true"
+            className="type-body-small truncate text-fg-neutral-secondary group-hover:text-fg-brand-secondary"
+          >
             {company}
           </span>
         )}
       </span>
-      <span className="type-body-xsmall text-fg-neutral-secondary group-hover:text-fg-brand-secondary">
+      <span
+        data-clarity-unmask="true"
+        className="type-body-xsmall text-fg-neutral-secondary group-hover:text-fg-brand-secondary"
+      >
         {date}
       </span>
     </button>

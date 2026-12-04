@@ -60,6 +60,7 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
     return (
       <Snackbar
         message={requestError}
+        maskMessageInClarity
         onRetry={() => {
           setRequestError("");
           setRequestRevision((revision) => revision + 1);
@@ -128,19 +129,20 @@ function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
           size="large"
           icon={<ArrowLineIcon direction="left" />}
           label="내 프로젝트"
+          data-clarity-unmask="true"
           onClick={() => navigate(PATHS.projects)}
           className="-ml-2"
         />
 
         <div className="flex w-full flex-wrap items-center gap-(--gap-large)">
-          <div className="flex min-w-0 flex-1 flex-wrap items-end gap-x-(--gap-large)">
+          <div data-clarity-mask="true" className="flex min-w-0 flex-1 flex-wrap items-end gap-x-(--gap-large)">
             {project && (
               <>
                 <h1 className="min-w-0 wrap-break-word type-heading-primary text-fg-neutral-primary">
                   {project.projectName}
                 </h1>
                 {project.clientName && (
-                  <p className="pb-(--padding-small) type-body-large text-fg-neutral-secondary">
+                  <p data-clarity-unmask="true" className="pb-(--padding-small) type-body-large text-fg-neutral-secondary">
                     {project.clientName}
                   </p>
                 )}
@@ -149,6 +151,7 @@ function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
           </div>
           <ActionButton
             size="large"
+            data-clarity-unmask="true"
             variant="brandInverse"
             onClick={() => navigate(requestPath)}
           >
@@ -160,6 +163,7 @@ function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
       {projectError && (
         <Snackbar
           message={projectError}
+          maskMessageInClarity
           onRetry={() => {
             setProjectError("");
             setProjectRevision((revision) => revision + 1);

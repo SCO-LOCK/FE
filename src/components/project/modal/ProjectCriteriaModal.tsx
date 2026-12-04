@@ -78,7 +78,7 @@ export default function ProjectCriteriaModal({
     <ProjectModal label="제작 기준 확인" isClosable={!isConfirming} onClose={onClose}>
       <div inert={isConfirming} className="modal-grid-content flex flex-col gap-(--gap-3xlarge)">
         <div className="flex min-h-0 flex-1 flex-col gap-(--gap-large)">
-          <div className="flex shrink-0 items-end gap-(--gap-small)">
+          <div data-clarity-unmask="true" className="flex shrink-0 items-end gap-(--gap-small)">
             <h2
               ref={headingRef}
               tabIndex={-1}
@@ -105,7 +105,7 @@ export default function ProjectCriteriaModal({
               onClick={() => setIsHowToOpen((isOpen) => !isOpen)}
             />
           </div>
-          <div id={howToId} hidden={!isHowToOpen} className="shrink-0">
+          <div data-clarity-unmask="true" id={howToId} hidden={!isHowToOpen} className="shrink-0">
             <HowToCard
               onClose={() => {
                 setIsHowToOpen(false);
@@ -129,12 +129,12 @@ export default function ProjectCriteriaModal({
               }
             />
           ) : (
-            <p className="type-body-medium-soft text-fg-neutral-secondary">
+            <p data-clarity-unmask="true" className="type-body-medium-soft text-fg-neutral-secondary">
               아직 검토할 제작 기준이 없어요.
             </p>
           )}
         </div>
-        <div className="mt-auto flex shrink-0 justify-end gap-(--gap-large)">
+        <div data-clarity-unmask="true" className="mt-auto flex shrink-0 justify-end gap-(--gap-large)">
           <ActionButton
             size="large"
             className="h-12"
@@ -166,6 +166,7 @@ export default function ProjectCriteriaModal({
         <div className="pointer-events-none absolute inset-x-(--measurement-36) top-(--measurement-36) z-10 flex justify-end">
           <Snackbar
             message={confirmError}
+            maskMessageInClarity
             onRetry={() => void handleConfirmCriteria()}
             onClose={() => setConfirmError("")}
             className="pointer-events-auto"

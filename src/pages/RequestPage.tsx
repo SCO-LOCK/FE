@@ -191,7 +191,7 @@ function RequestForm({ projectId }: RequestFormProps) {
           />
         }
         guide={
-          <div id={howToId} hidden={!isHowToOpen} className="w-full">
+          <div data-clarity-unmask="true" id={howToId} hidden={!isHowToOpen} className="w-full">
             <HowToCard
               onClose={() => {
                 setIsHowToOpen(false);
@@ -217,6 +217,7 @@ function RequestForm({ projectId }: RequestFormProps) {
         <section className="flex flex-col gap-(--gap-large)">
           <h2
             id="request-title"
+            data-clarity-unmask="true"
             className="flex gap-(--gap-small) type-heading-secondary text-fg-neutral-primary"
           >
             클라이언트 요청사항
@@ -228,6 +229,7 @@ function RequestForm({ projectId }: RequestFormProps) {
           <InputField
             variant="textarea"
             required
+            maskInClarity
             errorMessage={isOverLimit ? REQUEST_TEXT_LIMIT_MESSAGE : errorMessage}
             inputProps={{
               "aria-labelledby": "request-title",

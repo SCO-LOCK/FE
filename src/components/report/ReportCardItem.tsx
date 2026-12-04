@@ -16,7 +16,7 @@ export default function ReportCardItem({
 }: ReportCardItemProps) {
   return (
     <span className={`flex w-full min-w-0 flex-col gap-(--gap-xsmall) text-left md:flex-row md:items-start md:gap-(--gap-medium) ${className}`} {...rest}>
-      <span className="shrink-0 type-body-medium text-fg-neutral-secondary md:w-37.5">
+      <span data-clarity-unmask="true" className="shrink-0 type-body-medium text-fg-neutral-secondary md:w-37.5">
         {title}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-(--gap-xsmall) wrap-anywhere break-keep">

@@ -36,6 +36,7 @@ export default function CommonModal({
   return (
     <dialog
       ref={dialogRef}
+      data-clarity-unmask="true"
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {

@@ -8,6 +8,7 @@ type InputAreaProps = Omit<
 > & {
   defaultValue?: string;
   showErrorBackground?: boolean;
+  maskInClarity?: boolean;
   value?: string;
 };
 
@@ -22,6 +23,7 @@ export default function InputArea({
   defaultValue,
   form,
   showErrorBackground = false,
+  maskInClarity = false,
   maxLength = DEFAULT_MAX_LENGTH,
   onChange,
   ref,
@@ -82,7 +84,12 @@ export default function InputArea({
         }
         className="type-input-medium-soft min-h-0 w-full flex-1 resize-none bg-transparent text-fg-neutral-primary placeholder:text-fg-neutral-placeholder placeholder:opacity-100 focus:outline-hidden"
       />
-      <Count id={countId} current={characterCount} max={maxLength} />
+      <Count
+        id={countId}
+        current={characterCount}
+        max={maxLength}
+        data-clarity-unmask={maskInClarity ? "true" : undefined}
+      />
     </div>
   );
 }

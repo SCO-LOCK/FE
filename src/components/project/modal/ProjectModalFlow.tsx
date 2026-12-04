@@ -167,6 +167,7 @@ export default function ProjectModalFlow({
       return (
         <Snackbar
           message={state.message}
+          maskMessageInClarity
           onRetry={state.retry}
           onClose={onClose}
           className="fixed top-16 right-(--grid-page-margin) z-10"

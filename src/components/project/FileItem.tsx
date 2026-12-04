@@ -1,3 +1,4 @@
+import { useId } from "react";
 import SuccessBadge from "../../assets/icons/SuccessBadge";
 import CloseIcon from "../../assets/icons/x-icon.svg?react";
 
@@ -17,11 +18,15 @@ function formatFileSize(bytes: number) {
 }
 
 export default function FileItem({ file, onRemove }: FileItemProps) {
+  const nameId = useId();
+  const removeLabelId = `${nameId}-remove`;
+
   return (
     <li className="flex w-full min-w-0 items-center gap-(--gap-small) overflow-hidden rounded-(--radius-small) bg-bg-accent-positive px-(--padding-large) py-(--padding-medium)">
       <SuccessBadge className="shrink-0 [&_path[stroke]]:stroke-fg-neutral-inverse" />
       <div className="flex min-w-0 flex-1 items-center gap-(--gap-small)">
         <span
+          id={nameId}
           className="truncate type-body-medium text-fg-neutral-primary"
           title={file.name}
         >
@@ -33,11 +38,12 @@ export default function FileItem({ file, onRemove }: FileItemProps) {
       </div>
       <button
         type="button"
-        aria-label={`${file.name} 삭제`}
+        aria-labelledby={`${nameId} ${removeLabelId}`}
         className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-(--radius-small) text-fg-neutral-secondary focus-visible:outline-2 focus-visible:outline-offset-2"
         onClick={onRemove}
       >
         <CloseIcon aria-hidden="true" />
+        <span id={removeLabelId} className="sr-only">삭제</span>
       </button>
     </li>
   );
