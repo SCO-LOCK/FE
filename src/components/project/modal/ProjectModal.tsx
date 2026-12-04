@@ -2,11 +2,17 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 interface ProjectModalProps {
   label: string;
+  isClosable?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
-export default function ProjectModal({ label, onClose, children }: ProjectModalProps) {
+export default function ProjectModal({
+  label,
+  isClosable = true,
+  onClose,
+  children,
+}: ProjectModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {
@@ -22,7 +28,10 @@ export default function ProjectModal({ label, onClose, children }: ProjectModalP
       ref={dialogRef}
       className="modal-grid"
       aria-label={label}
-      closedby="any"
+      closedby={isClosable ? "any" : "none"}
+      onCancel={(event) => {
+        if (!isClosable) event.preventDefault();
+      }}
       onClose={(event) => {
         if (event.target === event.currentTarget && !event.currentTarget.open) {
           onClose();

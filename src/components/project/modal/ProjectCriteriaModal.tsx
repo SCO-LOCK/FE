@@ -73,8 +73,8 @@ export default function ProjectCriteriaModal({
   }
 
   return (
-    <ProjectModal label="제작 기준 확인" onClose={onClose}>
-      <div className="modal-grid-content flex flex-col gap-(--gap-3xlarge)">
+    <ProjectModal label="제작 기준 확인" isClosable={!isConfirming} onClose={onClose}>
+      <div inert={isConfirming} className="modal-grid-content flex flex-col gap-(--gap-3xlarge)">
         <div className="flex min-h-0 flex-1 flex-col gap-(--gap-large)">
           <div className="flex shrink-0 items-end gap-(--gap-small)">
             <h2
@@ -116,18 +116,16 @@ export default function ProjectCriteriaModal({
             </HowToCard>
           </div>
           {items.length > 0 ? (
-            <div inert={isConfirming} className="flex min-h-16 flex-1 flex-col">
-              <EditableList
-                items={items}
-                onChange={(id, value) =>
-                  setItems((previous) =>
-                    previous.map((item) =>
-                      item.id === id ? { ...item, value } : item,
-                    ),
-                  )
-                }
-              />
-            </div>
+            <EditableList
+              items={items}
+              onChange={(id, value) =>
+                setItems((previous) =>
+                  previous.map((item) =>
+                    item.id === id ? { ...item, value } : item,
+                  ),
+                )
+              }
+            />
           ) : (
             <p className="type-body-medium-soft text-fg-neutral-secondary">
               아직 검토할 제작 기준이 없어요.
