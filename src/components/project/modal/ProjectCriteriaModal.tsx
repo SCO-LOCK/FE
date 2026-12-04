@@ -1,30 +1,80 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ApiError } from "../../../apis/apiClient";
+import { confirmProjectCriteria } from "../../../apis/project";
 import QuestionIcon from "../../../assets/icons/question-icon.svg?react";
 import ActionButton from "../../common/ActionButton";
 import HowToCard from "../../common/HowToCard";
 import IconTextButton from "../../common/IconTextButton";
 import ConfirmModal from "../../common/modal/ConfirmModal";
+import Snackbar from "../../common/Snackbar";
 import EditableList from "../editables/EditableList";
 import ProjectModal from "./ProjectModal";
 
 interface ProjectCriteriaModalProps {
+  projectId: number;
   initialItems: readonly { id: string; label: string; value: string }[];
   onClose: () => void;
+  onConfirmed: () => void;
 }
 
 export default function ProjectCriteriaModal({
+  projectId,
   initialItems,
   onClose,
+  onConfirmed,
 }: ProjectCriteriaModalProps) {
   const [items, setItems] = useState(initialItems);
   const [isHowToOpen, setIsHowToOpen] = useState(true);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [confirmError, setConfirmError] = useState("");
+  const [isConfirming, setIsConfirming] = useState(false);
+  const confirmControllerRef = useRef<AbortController | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const howToId = useId();
 
+  useEffect(() => () => confirmControllerRef.current?.abort(), []);
+
+  async function handleConfirmCriteria() {
+    if (confirmControllerRef.current) return;
+
+    const controller = new AbortController();
+    confirmControllerRef.current = controller;
+    setIsConfirming(true);
+    setConfirmError("");
+
+    try {
+      await confirmProjectCriteria(
+        projectId,
+        {
+          items: items.map((item) => ({
+            id: Number(item.id),
+            title: item.label,
+            content: item.value,
+          })),
+        },
+        controller.signal,
+      );
+
+      if (controller.signal.aborted) return;
+
+      onConfirmed();
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setConfirmError(
+          error instanceof ApiError ? error.message : "제작 기준을 확정하지 못했어요.",
+        );
+      }
+    } finally {
+      if (confirmControllerRef.current === controller) {
+        confirmControllerRef.current = null;
+        setIsConfirming(false);
+      }
+    }
+  }
+
   return (
-    <ProjectModal label="제작 기준 확인" onClose={onClose}>
-      <div className="modal-grid-content flex flex-col gap-(--gap-3xlarge)">
+    <ProjectModal label="제작 기준 확인" isClosable={!isConfirming} onClose={onClose}>
+      <div inert={isConfirming} className="modal-grid-content flex flex-col gap-(--gap-3xlarge)">
         <div className="flex min-h-0 flex-1 flex-col gap-(--gap-large)">
           <div className="flex shrink-0 items-end gap-(--gap-small)">
             <h2
@@ -95,7 +145,8 @@ export default function ProjectCriteriaModal({
             size="large"
             variant="brandInverse"
             className="h-12 disabled:opacity-100!"
-            disabled
+            disabled={items.length === 0}
+            onClick={() => void handleConfirmCriteria()}
           >
             제작 기준 확정
           </ActionButton>
@@ -109,6 +160,16 @@ export default function ProjectCriteriaModal({
         onCancel={() => setIsConfirmOpen(false)}
         onConfirm={onClose}
       />
+      {confirmError && (
+        <div className="pointer-events-none absolute inset-x-(--measurement-36) top-(--measurement-36) z-10 flex justify-end">
+          <Snackbar
+            message={confirmError}
+            onRetry={() => void handleConfirmCriteria()}
+            onClose={() => setConfirmError("")}
+            className="pointer-events-auto"
+          />
+        </div>
+      )}
     </ProjectModal>
   );
 }

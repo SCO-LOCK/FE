@@ -32,7 +32,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function fetchData<T>(path: string, options?: RequestInit): Promise<T> {
+async function request<T>(path: string, options?: RequestInit) {
   const response = await fetch(`/api${path}`, options);
   const body: ApiResponse<T> | null = await response.json().catch(() => null);
   options?.signal?.throwIfAborted();
@@ -41,9 +41,19 @@ export async function fetchData<T>(path: string, options?: RequestInit): Promise
     throw new ApiError(response.status, body);
   }
 
+  return body;
+}
+
+export async function fetchData<T>(path: string, options?: RequestInit): Promise<T> {
+  const body = await request<T>(path, options);
+
   if (body?.data == null) {
     throw new Error('서버 응답에 데이터가 없어요.');
   }
 
   return body.data;
+}
+
+export async function sendRequest(path: string, options?: RequestInit): Promise<void> {
+  await request(path, options);
 }
