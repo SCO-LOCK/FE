@@ -6,7 +6,7 @@ interface TextButtonProps extends ButtonProps {
   variant?: "text";
   size?: "medium" | "large";
   icon?: ReactNode;
-  label: string;
+  label: ReactNode;
 }
 
 interface IconButtonProps extends ButtonProps {
