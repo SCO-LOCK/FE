@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ApiError } from "../../../apis/apiClient";
 import { createProject } from "../../../apis/project";
 import UploadIcon from "../../../assets/icons/upload-icon.svg?react";
+import { trackEvent } from "../../../utils/trackEvent";
 import ActionButton from "../../common/ActionButton";
 import ConfirmModal from "../../common/modal/ConfirmModal";
 import ErrorMessage from "../../common/ErrorMessage";
@@ -89,6 +90,7 @@ export default function ProjectCreateModal({ onClose, onCreated }: ProjectCreate
 
       if (controller.signal.aborted) return;
 
+      trackEvent("project_created");
       onCreated(projectId);
     } catch (error) {
       if (!controller.signal.aborted) {

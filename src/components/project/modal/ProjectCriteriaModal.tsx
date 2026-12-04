@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ApiError } from "../../../apis/apiClient";
 import { confirmProjectCriteria } from "../../../apis/project";
 import QuestionIcon from "../../../assets/icons/question-icon.svg?react";
+import { trackEvent } from "../../../utils/trackEvent";
 import ActionButton from "../../common/ActionButton";
 import HowToCard from "../../common/HowToCard";
 import IconTextButton from "../../common/IconTextButton";
@@ -57,6 +58,7 @@ export default function ProjectCriteriaModal({
 
       if (controller.signal.aborted) return;
 
+      trackEvent("project_criteria_confirmed");
       onConfirmed();
     } catch (error) {
       if (!controller.signal.aborted) {

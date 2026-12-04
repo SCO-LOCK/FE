@@ -16,6 +16,7 @@ import IconTextButton from "../components/common/IconTextButton";
 import { InputField } from "../components/common/input";
 import Snackbar from "../components/common/Snackbar";
 import usePolling from "../hooks/usePolling";
+import { trackEvent } from "../utils/trackEvent";
 import AnalysisPageLayout from "../layout/AnalysisPageLayout";
 import { parseRouteId, PATHS } from "../routes/paths";
 import type { ClientRequest } from "../types/clientRequest";
@@ -72,6 +73,8 @@ function RequestForm({ projectId }: RequestFormProps) {
         setAnalysisError(ANALYSIS_ERROR_MESSAGE);
         return;
       }
+
+      if (analysis.status === "COMPLETED") trackEvent("client_request_analysis_completed");
 
       await navigate(
         `${PATHS.result}?projectId=${projectId}&analysisId=${analysisId}`,
