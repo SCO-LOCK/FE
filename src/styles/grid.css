@@ -1,6 +1,35 @@
 .page-grid {
   display: grid;
-  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-  column-gap: var(--grid-gutter);
-  padding-inline: var(--grid-margin);
+  grid-template-columns: repeat(var(--grid-page-columns), minmax(0, 1fr));
+  column-gap: var(--grid-page-gutter);
+  padding-inline: var(--grid-page-margin);
+}
+
+.modal-grid {
+  /* Figma modal grid: 2866:6324 */
+  width: clamp(
+    var(--grid-modal-min-width),
+    calc(100% - 2 * var(--grid-page-margin-modal)),
+    var(--grid-modal-max-width)
+  );
+  max-width: 100%;
+  height: calc(100dvh - 2 * var(--grid-page-margin));
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border-radius: var(--radius-medium);
+  background: var(--bg-neutral-default);
+}
+
+.modal-grid-content {
+  height: 100%;
+  padding: var(--grid-modal-margin);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+}
+
+.modal-grid::backdrop {
+  background: var(--bg-neutral-scrim);
 }

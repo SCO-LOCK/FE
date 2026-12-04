@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ko">
-  <head>
+<html lang="ko" data-clarity-mask="true">
+  <head data-clarity-unmask="true">
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,9 +8,24 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500;600&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&amp;family=Noto+Sans+KR:wght@400..600&amp;display=swap"
     />
     <title>SCO/LOCK</title>
+    <script type="module">
+      const projectId = import.meta.env.VITE_CLARITY_PROJECT_ID?.trim();
+
+      if (projectId && !window.clarity) {
+        window.clarity = function () {
+          (window.clarity.q ??= []).push(arguments);
+        };
+
+        const script = document.createElement("script");
+        script.async = true;
+        script.src =
+          "https://www.clarity.ms/tag/" + encodeURIComponent(projectId);
+        document.head.appendChild(script);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

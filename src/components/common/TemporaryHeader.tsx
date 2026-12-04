@@ -17,7 +17,7 @@ export default function TemporaryHeader({
   alignToPageGrid = false,
 }: TemporaryHeaderProps) {
   const headerLayout = alignToPageGrid
-    ? "h-10 px-(--grid-margin) lg:h-15"
+    ? "h-10 px-(--grid-page-margin) lg:h-15"
     : "h-10 px-4 md:px-8 lg:px-12 min-[1425px]:px-24";
   const actionsLayout = alignToPageGrid
     ? "lg:min-w-43.5 lg:justify-between lg:gap-0"
@@ -26,6 +26,7 @@ export default function TemporaryHeader({
   return (
     <header
       lang="ko"
+      data-clarity-unmask="true"
       className={`flex shrink-0 items-center justify-between bg-bg-neutral-default text-fg-neutral-primary ${headerLayout}`}
     >
       <a
@@ -33,7 +34,7 @@ export default function TemporaryHeader({
         aria-label="SCOLOCK 홈"
         className="flex h-full shrink-0 items-center rounded-sm pr-[9px] pl-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg-neutral-primary"
       >
-        <img src={scolockLogo} alt="" width={164} height={24} />
+        <img src={scolockLogo} alt="" width={153} height={24} />
       </a>
 
       <div className={`flex shrink-0 items-center gap-1 ${actionsLayout}`}>
@@ -43,7 +44,10 @@ export default function TemporaryHeader({
           onClick={onProjectsClick}
           disabled={!onProjectsClick}
         >
-          <MyProjectsIcon aria-hidden="true" className="text-(--palette-static-black)" />
+          <MyProjectsIcon
+            aria-hidden="true"
+            className="text-(--palette-static-black)"
+          />
           <span className="whitespace-nowrap max-[390px]:sr-only">
             내 프로젝트
           </span>

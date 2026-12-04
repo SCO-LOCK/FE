@@ -30,7 +30,7 @@ export default function StepperItem({
         </span>
       </span>
       <span
-        className={`type-body-medium transition-all duration-100 ease-out
+        className={`type-heading-tertiary transition-all duration-100 ease-out
           ${isSelected ? "text-fg-neutral-primary" : "text-fg-neutral-secondary"}`}
       >
         {label}
