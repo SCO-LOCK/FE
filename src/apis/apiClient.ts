@@ -32,8 +32,35 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options?: RequestInit) {
+let guestSession: Promise<void> | null = null;
+
+async function createGuestSession() {
+  const response = await fetch('/api/guest', { method: 'POST' });
+
+  if (!response.ok) {
+    const body: ApiErrorBody | null = await response.json().catch(() => null);
+    throw new ApiError(response.status, body);
+  }
+}
+
+function startGuestSession() {
+  if (!guestSession) {
+    guestSession = createGuestSession().finally(() => {
+      guestSession = null;
+    });
+  }
+
+  return guestSession;
+}
+
+async function request<T>(path: string, options?: RequestInit, isRetry = false) {
   const response = await fetch(`/api${path}`, options);
+
+  if (response.status === 401 && !isRetry) {
+    await startGuestSession();
+    return request<T>(path, options, true);
+  }
+
   const body: ApiResponse<T> | null = await response.json().catch(() => null);
   options?.signal?.throwIfAborted();
 
