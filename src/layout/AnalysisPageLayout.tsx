@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { getProject } from '../apis/project';
 import ArrowLineIcon from '../assets/icons/ArrowLineIcon';
 import IconTextButton from '../components/common/IconTextButton';
 import Stepper from '../components/common/Stepper/Stepper';
+import { projectQueries } from '../queries/project';
 import { getProjectPath } from '../routes/paths';
 
 const STEPS = ['요청사항 입력', 'AI 분석 결과'];
@@ -27,30 +28,8 @@ export default function AnalysisPageLayout({
 }: AnalysisPageLayoutProps) {
   const navigate = useNavigate();
   const projectPath = getProjectPath(projectId);
-  const [projectName, setProjectName] = useState('');
+  const { data: project } = useQuery(projectQueries.detail(projectId));
   const fallbackLabel = projectId === null ? '내 프로젝트로' : '프로젝트 홈으로';
-
-  useEffect(() => {
-    if (projectId === null) return;
-
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    async function loadProjectName(id: number) {
-      try {
-        const project = await getProject(id, signal);
-        if (signal.aborted) return;
-
-        setProjectName(project.projectName);
-      } catch {
-        // 프로젝트명을 불러오지 못하면 비워둡니다.
-      }
-    }
-
-    void loadProjectName(projectId);
-
-    return () => controller.abort();
-  }, [projectId]);
 
   return (
     <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
@@ -58,7 +37,7 @@ export default function AnalysisPageLayout({
         <IconTextButton
           size="large"
           icon={<ArrowLineIcon direction="left" />}
-          label={projectName.trim() || <span data-clarity-unmask="true">{fallbackLabel}</span>}
+          label={project?.projectName.trim() || <span data-clarity-unmask="true">{fallbackLabel}</span>}
           data-clarity-mask="true"
           onClick={() => navigate(projectPath)}
           className="-ml-2"

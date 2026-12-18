@@ -1,16 +1,16 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { ApiError } from "../apis/apiClient";
-import { getProject } from "../apis/project";
 import { getClientRequests } from "../apis/requestAnalysis";
 import ArrowLineIcon from "../assets/icons/ArrowLineIcon";
 import ActionButton from "../components/common/ActionButton";
 import IconTextButton from "../components/common/IconTextButton";
 import RequestTable from "../components/common/RequestTable";
 import Snackbar from "../components/common/Snackbar";
+import { projectQueries } from "../queries/project";
 import { parseRouteId, PATHS } from "../routes/paths";
 import type { ClientRequestSummary } from "../types/clientRequest";
-import type { ProjectDetail } from "../types/project";
 import { formatShortDate, formatTime } from "../utils/formatDate";
 
 interface ProjectRequestsProps {
@@ -90,37 +90,13 @@ interface ProjectDetailContentProps {
 
 function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   const navigate = useNavigate();
-  const [project, setProject] = useState<ProjectDetail | null>(null);
-  const [projectError, setProjectError] = useState("");
-  const [projectRevision, setProjectRevision] = useState(0);
+  const { data: project, error, refetch } = useQuery(projectQueries.detail(projectId));
+  const [dismissedError, setDismissedError] = useState<Error | null>(null);
   const requestPath = `${PATHS.request}?projectId=${projectId}`;
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    async function loadProject() {
-      try {
-        const result = await getProject(projectId, signal);
-        if (signal.aborted) return;
-
-        setProject(result);
-      } catch (error) {
-        if (signal.aborted) return;
-
-        if (error instanceof ApiError && error.code === "PROJECT404") {
-          navigate(PATHS.projects, { replace: true });
-          return;
-        }
-
-        setProjectError(error instanceof ApiError ? error.message : "프로젝트 정보를 불러오지 못했어요.");
-      }
-    }
-
-    void loadProject();
-
-    return () => controller.abort();
-  }, [navigate, projectId, projectRevision]);
+  if (error instanceof ApiError && error.code === "PROJECT404") {
+    return <Navigate to={PATHS.projects} replace />;
+  }
 
   return (
     <main className="page-grid mt-12 flex-1 content-start gap-y-12 pb-24 lg:mt-24">
@@ -160,15 +136,15 @@ function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
         </div>
       </div>
 
-      {projectError && (
+      {error && error !== dismissedError && (
         <Snackbar
-          message={projectError}
+          message={error instanceof ApiError ? error.message : "프로젝트 정보를 불러오지 못했어요."}
           maskMessageInClarity
           onRetry={() => {
-            setProjectError("");
-            setProjectRevision((revision) => revision + 1);
+            setDismissedError(error);
+            void refetch();
           }}
-          onClose={() => setProjectError("")}
+          onClose={() => setDismissedError(error)}
           className="col-span-full"
         />
       )}

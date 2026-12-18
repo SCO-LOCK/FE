@@ -1,11 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
 import { getAnalysis } from '../apis/requestAnalysis'
-import { projectKeys } from './project'
-
-export const requestKeys = {
-  list: (projectId: number) =>
-    [...projectKeys.detail(projectId), 'requests'] as const,
-}
 
 export const analysisKeys = {
   all: ['analyses'] as const,
