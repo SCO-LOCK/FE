@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../apis/apiClient';
-import { getAnalysis } from '../apis/requestAnalysis';
 import ActionButton from '../components/common/ActionButton';
 import Snackbar from '../components/common/Snackbar';
 import ReportCard from '../components/report/ReportCard';
 import ReportCardInteractive from '../components/report/ReportCardInteractive';
 import ReportCardItem from '../components/report/ReportCardItem';
 import AnalysisPageLayout from '../layout/AnalysisPageLayout';
+import { analysisQueries } from '../queries/requestAnalysis';
 import { getProjectPath, parseRouteId, PATHS } from '../routes/paths';
-import type { Analysis } from '../types/analysis';
 
 const QUERY_ERROR_MESSAGE = '분석 결과를 불러오지 못했어요. 연결을 확인한 뒤 다시 시도해주세요.';
 const ANALYSIS_FAILED_MESSAGE = 'AI가 요청 사항을 분석하지 못했어요.';
@@ -17,60 +17,25 @@ const ANALYSIS_FAILED_MESSAGE = 'AI가 요청 사항을 분석하지 못했어�
 interface AnalysisResultProps {
   analysisId: number;
   projectId: number | null;
-  initialAnalysis: Analysis | null;
 }
 
-interface AnalysisResultLocationState {
-  analysis?: Analysis;
-}
-
-function AnalysisResult({ analysisId, projectId, initialAnalysis }: AnalysisResultProps) {
+function AnalysisResult({ analysisId, projectId }: AnalysisResultProps) {
   const navigate = useNavigate();
-  const [fetchedAnalysis, setFetchedAnalysis] = useState<Analysis | null>(null);
-  const [queryError, setQueryError] = useState('');
-  const [retryCount, setRetryCount] = useState(0);
+  const { data: analysis, error, isPending, isFetching, refetch } = useQuery({
+    ...analysisQueries.detail(analysisId),
+    staleTime: (query) => query.state.data?.status === 'COMPLETED' ? 60_000 : 0,
+  });
   const [copyFeedback, setCopyFeedback] = useState<{
     variant: 'success' | 'error';
     content: string;
   } | null>(null);
 
-  useEffect(() => {
-    if (initialAnalysis) return;
-
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    async function loadAnalysis() {
-      try {
-        const result = await getAnalysis(analysisId, signal);
-        if (signal.aborted) return;
-
-        setFetchedAnalysis(result);
-      } catch (error) {
-        if (signal.aborted) return;
-
-        setQueryError(error instanceof ApiError ? error.message : QUERY_ERROR_MESSAGE);
-      }
-    }
-
-    void loadAnalysis();
-
-    return () => controller.abort();
-  }, [analysisId, initialAnalysis, retryCount]);
-
-  const analysis = initialAnalysis ?? fetchedAnalysis;
   const isWaitingForAnalysis =
     analysis?.status === 'PENDING' ||
     analysis?.status === 'RUNNING' ||
     analysis?.status === 'PROCESSING';
   const completedAnalysis = analysis?.status === 'COMPLETED' ? analysis : null;
   const items = completedAnalysis?.items;
-
-  function handleRetry() {
-    setQueryError('');
-    setFetchedAnalysis(null);
-    setRetryCount((count) => count + 1);
-  }
 
   async function handleCopy(content: string) {
     try {
@@ -96,31 +61,31 @@ function AnalysisResult({ analysisId, projectId, initialAnalysis }: AnalysisResu
           </ActionButton>
         }
       >
-        {queryError && (
+        {error && (
           <div className="flex flex-col items-start gap-(--gap-medium)">
             <p data-clarity-mask="true" role="alert" className="type-body-medium text-fg-accent-negative">
-              {queryError}
+              {error instanceof ApiError ? error.message : QUERY_ERROR_MESSAGE}
             </p>
-            <ActionButton data-clarity-unmask="true" onClick={handleRetry}>다시 시도</ActionButton>
+            <ActionButton data-clarity-unmask="true" disabled={isFetching} onClick={() => void refetch()}>다시 시도</ActionButton>
           </div>
         )}
 
-        {!queryError && !analysis && (
+        {isPending && (
           <p data-clarity-unmask="true" role="status" className="type-body-medium text-fg-neutral-secondary">
             분석 결과를 불러오고 있어요.
           </p>
         )}
 
-        {!queryError && isWaitingForAnalysis && (
+        {!error && isWaitingForAnalysis && (
           <div data-clarity-unmask="true" className="flex flex-col items-start gap-(--gap-medium)">
             <p role="status" className="type-body-medium text-fg-neutral-secondary">
               아직 분석 중이에요.
             </p>
-            <ActionButton onClick={handleRetry}>다시 조회</ActionButton>
+            <ActionButton disabled={isFetching} onClick={() => void refetch()}>다시 조회</ActionButton>
           </div>
         )}
 
-        {analysis?.status === 'FAILED' && (
+        {!error && analysis?.status === 'FAILED' && (
           <p data-clarity-mask="true" role="alert" className="type-body-medium text-fg-accent-negative">
             {analysis.message || ANALYSIS_FAILED_MESSAGE}
           </p>
@@ -191,7 +156,6 @@ function AnalysisResult({ analysisId, projectId, initialAnalysis }: AnalysisResu
 
 export default function ResultPage() {
   const [searchParams] = useSearchParams();
-  const { state } = useLocation() as { state: AnalysisResultLocationState | null };
   const projectId = parseRouteId(searchParams.get('projectId'));
   const analysisId = parseRouteId(searchParams.get('analysisId'));
   const requestPath = projectId === null ? PATHS.request : `${PATHS.request}?projectId=${projectId}`;
@@ -200,15 +164,5 @@ export default function ResultPage() {
     return <Navigate to={requestPath} replace />;
   }
 
-  const analysis = state?.analysis;
-  const initialAnalysis = analysis?.status === 'COMPLETED' && analysis.id === analysisId ? analysis : null;
-
-  return (
-    <AnalysisResult
-      key={analysisId}
-      analysisId={analysisId}
-      projectId={projectId}
-      initialAnalysis={initialAnalysis}
-    />
-  );
+  return <AnalysisResult key={analysisId} analysisId={analysisId} projectId={projectId} />;
 }

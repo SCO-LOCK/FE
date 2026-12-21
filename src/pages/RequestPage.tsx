@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Lottie } from "lottie-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
@@ -16,6 +17,7 @@ import IconTextButton from "../components/common/IconTextButton";
 import { InputField } from "../components/common/input";
 import Snackbar from "../components/common/Snackbar";
 import usePolling from "../hooks/usePolling";
+import { analysisQueries } from "../queries/requestAnalysis";
 import { trackEvent } from "../utils/trackEvent";
 import AnalysisPageLayout from "../layout/AnalysisPageLayout";
 import { parseRouteId, PATHS } from "../routes/paths";
@@ -36,6 +38,7 @@ interface RequestFormProps {
 
 function RequestForm({ projectId }: RequestFormProps) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const storageKey = `${REQUEST_TEXT_STORAGE_KEY}:${projectId}`;
   const analysisIdStorageKey = `analysisId:${projectId}`;
   const submitControllerRef = useRef<AbortController | null>(null);
@@ -74,11 +77,13 @@ function RequestForm({ projectId }: RequestFormProps) {
         return;
       }
 
-      if (analysis.status === "COMPLETED") trackEvent("client_request_analysis_completed");
+      if (analysis.status === "COMPLETED") {
+        queryClient.setQueryData(analysisQueries.detail(analysisId).queryKey, analysis);
+        trackEvent("client_request_analysis_completed");
+      }
 
       await navigate(
         `${PATHS.result}?projectId=${projectId}&analysisId=${analysisId}`,
-        { state: { analysis } },
       );
     },
     onError: () => {

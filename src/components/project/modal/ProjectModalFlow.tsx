@@ -1,9 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { Lottie } from "lottie-react";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../../../apis/apiClient";
 import { getCriteriaExtraction, startCriteriaExtraction } from "../../../apis/project";
 import loadingAnimation from "../../../assets/lottie/loading.json";
 import usePolling from "../../../hooks/usePolling";
+import { projectQueries } from "../../../queries/project";
 import type { CriteriaExtractionData } from "../../../types/project";
 import { trackEvent } from "../../../utils/trackEvent";
 import AnalysisModal from "../../common/modal/AnalysisModal";
@@ -11,20 +13,15 @@ import Snackbar from "../../common/Snackbar";
 import ProjectCreateModal from "./ProjectCreateModal";
 import ProjectCriteriaModal from "./ProjectCriteriaModal";
 
-type ProjectReview = {
-  projectId: number;
-  items: CriteriaExtractionData["items"];
-};
-
 export type ProjectModalEntry =
   | { mode: "create" }
-  | ({ mode: "review" } & ProjectReview);
+  | { mode: "review"; projectId: number };
 
 type ProjectModalStep =
   | { step: "create" }
   | { step: "starting" }
   | { step: "polling"; projectId: number; extractionRunId: number }
-  | ({ step: "review" } & ProjectReview)
+  | { step: "review"; projectId: number; items?: CriteriaExtractionData["items"] }
   | { step: "error"; message: string; retry?: () => void };
 
 const POLLING_INTERVAL_MS = 2500;
@@ -46,8 +43,15 @@ export default function ProjectModalFlow({
   const [state, setState] = useState<ProjectModalStep>(() =>
     entry.mode === "create"
       ? { step: "create" }
-      : { step: "review", projectId: entry.projectId, items: entry.items },
+      : { step: "review", projectId: entry.projectId },
   );
+  const reviewProjectId = entry.mode === "review" ? entry.projectId : null;
+  const criteria = useQuery({
+    ...projectQueries.criteria(reviewProjectId),
+    refetchOnMount: "always",
+    refetchOnReconnect: false,
+  });
+
   const startControllerRef = useRef<AbortController | null>(null);
   const pollingRun = state.step === "polling" ? state : null;
   const isWaitingForExtraction = state.step === "starting" || state.step === "polling";
@@ -126,6 +130,18 @@ export default function ProjectModalFlow({
     }
   }
 
+  function renderError(message: string, retry?: () => void) {
+    return (
+      <Snackbar
+        message={message}
+        maskMessageInClarity
+        onRetry={retry}
+        onClose={onClose}
+        className="fixed top-16 right-(--grid-page-margin) z-10"
+      />
+    );
+  }
+
   switch (state.step) {
     case "create":
       return <ProjectCreateModal onClose={onClose} onCreated={(id) => void handleProjectCreated(id)} />;
@@ -146,12 +162,26 @@ export default function ProjectModalFlow({
           animation={<Lottie src={loadingAnimation} autoplay loop className="size-full" />}
         />
       );
-    case "review":
+    case "review": {
+      if (entry.mode === "review") {
+        // 이전 캐시가 있어도 이번 조회가 끝난 뒤 편집을 시작합니다.
+        if (!criteria.isFetchedAfterMount) return null;
+        if (criteria.error) {
+          return renderError(
+            criteria.error instanceof ApiError ? criteria.error.message : "제작 기준을 불러오지 못했어요.",
+            () => void criteria.refetch(),
+          );
+        }
+      }
+
+      const items = entry.mode === "review" ? criteria.data?.items : state.items;
+      if (!items) return null;
+
       return (
         <ProjectCriteriaModal
           key={state.projectId}
           projectId={state.projectId}
-          initialItems={state.items.map((item) => ({
+          initialItems={items.map((item) => ({
             id: String(item.itemId ?? item.id),
             label: item.title,
             value: item.content,
@@ -163,15 +193,8 @@ export default function ProjectModalFlow({
           }}
         />
       );
+    }
     case "error":
-      return (
-        <Snackbar
-          message={state.message}
-          maskMessageInClarity
-          onRetry={state.retry}
-          onClose={onClose}
-          className="fixed top-16 right-(--grid-page-margin) z-10"
-        />
-      );
+      return renderError(state.message, state.retry);
   }
 }
