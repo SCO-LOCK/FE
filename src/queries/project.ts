@@ -9,7 +9,7 @@ export const projectKeys = {
     [...projectKeys.all, "detail", projectId] as const,
   requests: (projectId: number) =>
     [...projectKeys.detail(projectId), "requests"] as const,
-  criteria: (projectId: number) =>
+  criteria: (projectId: number | null) =>
     [...projectKeys.detail(projectId), "criteria"] as const,
 
   // extraction: 추후 폴링 대체시 사용
@@ -33,9 +33,9 @@ export const projectQueries = {
       queryKey: projectKeys.requests(projectId),
       queryFn: ({ signal }) => getClientRequests(projectId, signal),
     }),
-  criteria: (projectId: number) =>
+  criteria: (projectId: number | null) =>
     queryOptions({
       queryKey: projectKeys.criteria(projectId),
-      queryFn: ({ signal }) => getProjectCriteria(projectId, signal),
+      queryFn: projectId === null ? skipToken : ({ signal }) => getProjectCriteria(projectId, signal),
     }),
 };

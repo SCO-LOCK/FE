@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { ApiError } from "../apis/apiClient";
-import { getProjectCriteria, getProjects } from "../apis/project";
+import { getProjects } from "../apis/project";
 import PlusIcon from "../assets/icons/plus-icon.svg?react";
 import ActionButton from "../components/common/ActionButton";
 import ProjectCard from "../components/common/ProjectCard";
@@ -13,14 +13,10 @@ import { formatDateTime } from "../utils/formatDate";
 
 export default function ProjectsPage() {
   const navigate = useNavigate();
-  const [modalEntry, setModalEntry] = useState<ProjectModalEntry | null>(null);
+  const [modal, setModal] = useState<ProjectModalEntry | null>(null);
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [listRevision, setListRevision] = useState(0);
   const [listError, setListError] = useState("");
-  const [reviewError, setReviewError] = useState<{ projectId: number; message: string } | null>(null);
-  const reviewController = useRef<AbortController | null>(null);
-
-  useEffect(() => () => reviewController.current?.abort(), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -49,36 +45,12 @@ export default function ProjectsPage() {
     setListRevision((revision) => revision + 1);
   }
 
-  async function openProjectReview(projectId: number) {
-    reviewController.current?.abort();
-    setReviewError(null);
-
-    const controller = new AbortController();
-    reviewController.current = controller;
-    const { signal } = controller;
-
-    try {
-      const { items } = await getProjectCriteria(projectId, signal);
-      if (!signal.aborted) setModalEntry({ mode: "review", projectId, items });
-    } catch (error) {
-      if (!signal.aborted) {
-        setReviewError({
-          projectId,
-          message: error instanceof ApiError ? error.message : "제작 기준을 불러오지 못했어요.",
-        });
-      }
-    } finally {
-      if (reviewController.current === controller) reviewController.current = null;
-    }
-  }
-
   function handleProjectClick({ projectId, criteriaVersionStatus }: Project) {
     if (criteriaVersionStatus === "DRAFT") {
-      void openProjectReview(projectId);
+      setModal({ mode: "review", projectId });
       return;
     }
 
-    reviewController.current?.abort();
     navigate(getProjectPath(projectId));
   }
 
@@ -96,11 +68,7 @@ export default function ProjectsPage() {
           variant="brandInverse"
           rightIcon={<PlusIcon aria-hidden="true" />}
           aria-haspopup="dialog"
-          onClick={() => {
-            reviewController.current?.abort();
-            setReviewError(null);
-            setModalEntry({ mode: "create" });
-          }}
+          onClick={() => setModal({ mode: "create" })}
         >
           새 프로젝트 만들기
         </ActionButton>
@@ -142,22 +110,13 @@ export default function ProjectsPage() {
           })}
         </ul>
       )}
-      {modalEntry && (
+      {modal && (
         <ProjectModalFlow
-          key={modalEntry.mode === "create" ? "create" : modalEntry.projectId}
-          entry={modalEntry}
-          onClose={() => setModalEntry(null)}
+          key={modal.mode === "create" ? "create" : modal.projectId}
+          entry={modal}
+          onClose={() => setModal(null)}
           onExtractionComplete={refreshProjects}
           onCriteriaConfirmed={refreshProjects}
-        />
-      )}
-      {reviewError && (
-        <Snackbar
-          message={reviewError.message}
-          maskMessageInClarity
-          onRetry={() => void openProjectReview(reviewError.projectId)}
-          onClose={() => setReviewError(null)}
-          className="fixed top-16 right-(--grid-page-margin) z-10"
         />
       )}
     </main>
