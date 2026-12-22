@@ -1,48 +1,26 @@
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ApiError } from "../apis/apiClient";
-import { getProjects } from "../apis/project";
 import PlusIcon from "../assets/icons/plus-icon.svg?react";
 import ActionButton from "../components/common/ActionButton";
 import ProjectCard from "../components/common/ProjectCard";
 import Snackbar from "../components/common/Snackbar";
 import ProjectModalFlow, { type ProjectModalEntry } from "../components/project/modal/ProjectModalFlow";
+import { projectKeys, projectQueries } from "../queries/project";
 import { getProjectPath } from "../routes/paths";
 import type { Project } from "../types/project";
 import { formatDateTime } from "../utils/formatDate";
 
 export default function ProjectsPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [modal, setModal] = useState<ProjectModalEntry | null>(null);
-  const [projects, setProjects] = useState<Project[] | null>(null);
-  const [listRevision, setListRevision] = useState(0);
-  const [listError, setListError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    async function loadProjects() {
-      try {
-        const result = await getProjects(signal);
-        if (signal.aborted) return;
-
-        setProjects(result);
-      } catch (error) {
-        if (!signal.aborted) {
-          setListError(error instanceof ApiError ? error.message : "프로젝트 목록을 불러오지 못했어요.");
-        }
-      }
-    }
-
-    void loadProjects();
-
-    return () => controller.abort();
-  }, [listRevision]);
+  const { data: projects, error, refetch } = useQuery(projectQueries.list());
+  const [dismissedError, setDismissedError] = useState<Error | null>(null);
 
   function refreshProjects() {
-    setListError("");
-    setListRevision((revision) => revision + 1);
+    void queryClient.invalidateQueries({ queryKey: projectKeys.list() });
   }
 
   function handleProjectClick({ projectId, criteriaVersionStatus }: Project) {
@@ -74,12 +52,15 @@ export default function ProjectsPage() {
         </ActionButton>
       </div>
 
-      {listError && (
+      {error && error !== dismissedError && (
         <Snackbar
-          message={listError}
+          message={error instanceof ApiError ? error.message : "프로젝트 목록을 불러오지 못했어요."}
           maskMessageInClarity
-          onRetry={refreshProjects}
-          onClose={() => setListError("")}
+          onRetry={() => {
+            setDismissedError(error);
+            void refetch();
+          }}
+          onClose={() => setDismissedError(error)}
           className="col-span-full"
         />
       )}
@@ -116,7 +97,6 @@ export default function ProjectsPage() {
           entry={modal}
           onClose={() => setModal(null)}
           onExtractionComplete={refreshProjects}
-          onCriteriaConfirmed={refreshProjects}
         />
       )}
     </main>

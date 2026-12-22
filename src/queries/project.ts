@@ -1,5 +1,5 @@
 import { queryOptions, skipToken } from "@tanstack/react-query";
-import { getProject, getProjectCriteria } from "../apis/project";
+import { getProject, getProjectCriteria, getProjects } from "../apis/project";
 import { getClientRequests } from "../apis/requestAnalysis";
 
 export const projectKeys = {
@@ -22,6 +22,11 @@ export const projectKeys = {
 };
 
 export const projectQueries = {
+  list: () =>
+    queryOptions({
+      queryKey: projectKeys.list(),
+      queryFn: ({ signal }) => getProjects(signal),
+    }),
   detail: (projectId: number | null) =>
     queryOptions({
       queryKey: projectKeys.detail(projectId),
