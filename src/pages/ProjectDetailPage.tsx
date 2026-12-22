@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { ApiError } from "../apis/apiClient";
-import { getClientRequests } from "../apis/requestAnalysis";
 import ArrowLineIcon from "../assets/icons/ArrowLineIcon";
 import ActionButton from "../components/common/ActionButton";
 import IconTextButton from "../components/common/IconTextButton";
@@ -10,7 +9,6 @@ import RequestTable from "../components/common/RequestTable";
 import Snackbar from "../components/common/Snackbar";
 import { projectQueries } from "../queries/project";
 import { parseRouteId, PATHS } from "../routes/paths";
-import type { ClientRequestSummary } from "../types/clientRequest";
 import { formatShortDate, formatTime } from "../utils/formatDate";
 
 interface ProjectRequestsProps {
@@ -19,31 +17,8 @@ interface ProjectRequestsProps {
 
 function ProjectRequests({ projectId }: ProjectRequestsProps) {
   const navigate = useNavigate();
-  const [requests, setRequests] = useState<ClientRequestSummary[] | null>(null);
-  const [requestError, setRequestError] = useState("");
-  const [requestRevision, setRequestRevision] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    async function loadRequests() {
-      try {
-        const result = await getClientRequests(projectId, signal);
-        if (signal.aborted) return;
-
-        setRequests(result);
-      } catch (error) {
-        if (!signal.aborted) {
-          setRequestError(error instanceof ApiError ? error.message : "요청 내역을 불러오지 못했어요.");
-        }
-      }
-    }
-
-    void loadRequests();
-
-    return () => controller.abort();
-  }, [projectId, requestRevision]);
+  const { data: requests, error, refetch } = useQuery(projectQueries.requests(projectId));
+  const [dismissedError, setDismissedError] = useState<Error | null>(null);
 
   function handleRowClick(requestId: number) {
     const request = requests?.find((item) => item.requestId === requestId);
@@ -56,16 +31,16 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
     navigate(`${PATHS.request}?projectId=${projectId}`);
   }
 
-  if (requestError) {
+  if (error && error !== dismissedError) {
     return (
       <Snackbar
-        message={requestError}
+        message={error instanceof ApiError ? error.message : "요청 내역을 불러오지 못했어요."}
         maskMessageInClarity
         onRetry={() => {
-          setRequestError("");
-          setRequestRevision((revision) => revision + 1);
+          setDismissedError(error);
+          void refetch();
         }}
-        onClose={() => setRequestError("")}
+        onClose={() => setDismissedError(error)}
       />
     );
   }
