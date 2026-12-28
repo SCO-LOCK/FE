@@ -1,7 +1,9 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { ApiError } from "../../../apis/apiClient";
 import { confirmProjectCriteria } from "../../../apis/project";
 import QuestionIcon from "../../../assets/icons/question-icon.svg?react";
+import { projectKeys } from "../../../queries/project";
 import { trackEvent } from "../../../utils/trackEvent";
 import ActionButton from "../../common/ActionButton";
 import HowToCard from "../../common/HowToCard";
@@ -27,24 +29,16 @@ export default function ProjectCriteriaModal({
   const [items, setItems] = useState(initialItems);
   const [isHowToOpen, setIsHowToOpen] = useState(true);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [confirmError, setConfirmError] = useState("");
-  const [isConfirming, setIsConfirming] = useState(false);
+  const queryClient = useQueryClient();
   const confirmControllerRef = useRef<AbortController | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const howToId = useId();
 
   useEffect(() => () => confirmControllerRef.current?.abort(), []);
 
-  async function handleConfirmCriteria() {
-    if (confirmControllerRef.current) return;
-
-    const controller = new AbortController();
-    confirmControllerRef.current = controller;
-    setIsConfirming(true);
-    setConfirmError("");
-
-    try {
-      await confirmProjectCriteria(
+  const { mutate, isPending: isConfirming, error: confirmError, reset } = useMutation({
+    mutationFn: (signal: AbortSignal) =>
+      confirmProjectCriteria(
         projectId,
         {
           items: items.map((item) => ({
@@ -53,25 +47,27 @@ export default function ProjectCriteriaModal({
             content: item.value,
           })),
         },
-        controller.signal,
-      );
-
-      if (controller.signal.aborted) return;
-
+        signal,
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: projectKeys.criteria(projectId),
+        exact: true,
+        refetchType: "none",
+      });
+      void queryClient.invalidateQueries({ queryKey: projectKeys.list() });
       trackEvent("project_criteria_confirmed");
-      onConfirmed();
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        setConfirmError(
-          error instanceof ApiError ? error.message : "제작 기준을 확정하지 못했어요.",
-        );
-      }
-    } finally {
-      if (confirmControllerRef.current === controller) {
-        confirmControllerRef.current = null;
-        setIsConfirming(false);
-      }
-    }
+    },
+    onSettled: () => {
+      confirmControllerRef.current = null;
+    },
+  });
+
+  function handleConfirmCriteria() {
+    if (confirmControllerRef.current) return;
+    const controller = new AbortController();
+    confirmControllerRef.current = controller;
+    mutate(controller.signal, { onSuccess: onConfirmed });
   }
 
   return (
@@ -147,8 +143,8 @@ export default function ProjectCriteriaModal({
             size="large"
             variant="brandInverse"
             className="h-12 disabled:opacity-100!"
-            disabled={items.length === 0}
-            onClick={() => void handleConfirmCriteria()}
+            disabled={items.length === 0 || isConfirming}
+            onClick={handleConfirmCriteria}
           >
             제작 기준 확정
           </ActionButton>
@@ -165,10 +161,10 @@ export default function ProjectCriteriaModal({
       {confirmError && (
         <div className="pointer-events-none absolute inset-x-(--measurement-36) top-(--measurement-36) z-10 flex justify-end">
           <Snackbar
-            message={confirmError}
+            message={confirmError instanceof ApiError ? confirmError.message : "제작 기준을 확정하지 못했어요."}
             maskMessageInClarity
-            onRetry={() => void handleConfirmCriteria()}
-            onClose={() => setConfirmError("")}
+            onRetry={handleConfirmCriteria}
+            onClose={reset}
             className="pointer-events-auto"
           />
         </div>
