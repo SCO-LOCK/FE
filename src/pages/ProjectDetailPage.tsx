@@ -31,23 +31,7 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
     navigate(`${PATHS.request}?projectId=${projectId}`);
   }
 
-  if (error && error !== dismissedError) {
-    return (
-      <Snackbar
-        message={error instanceof ApiError ? error.message : "요청 내역을 불러오지 못했어요."}
-        maskMessageInClarity
-        onRetry={() => {
-          setDismissedError(error);
-          void refetch();
-        }}
-        onClose={() => setDismissedError(error)}
-      />
-    );
-  }
-
-  if (!requests) return null;
-
-  const rows = requests.map((request) => ({
+  const rows = requests?.map((request) => ({
     requestId: request.requestId,
     title: request.requestText,
     date: formatShortDate(request.createdAt),
@@ -56,7 +40,22 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
     status: request.analysisStatus === "COMPLETED" ? ("done" as const) : ("before" as const),
   }));
 
-  return <RequestTable rows={rows} onRowClick={handleRowClick} />;
+  return (
+    <div className="flex flex-col gap-y-12">
+      {error && error !== dismissedError && (
+        <Snackbar
+          message={error instanceof ApiError ? error.message : "요청 내역을 불러오지 못했어요."}
+          maskMessageInClarity
+          onRetry={() => {
+            setDismissedError(error);
+            void refetch();
+          }}
+          onClose={() => setDismissedError(error)}
+        />
+      )}
+      {rows && <RequestTable rows={rows} onRowClick={handleRowClick} />}
+    </div>
+  );
 }
 
 interface ProjectDetailContentProps {
