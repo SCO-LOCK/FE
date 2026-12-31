@@ -5,6 +5,7 @@ import { ApiError } from "../apis/apiClient";
 import PlusIcon from "../assets/icons/plus-icon.svg?react";
 import ActionButton from "../components/common/ActionButton";
 import ProjectCard from "../components/common/ProjectCard";
+import ProjectCardSkeleton from "../components/common/ProjectCardSkeleton";
 import Snackbar from "../components/common/Snackbar";
 import ProjectModalFlow, { type ProjectModalEntry } from "../components/project/modal/ProjectModalFlow";
 import { projectKeys, projectQueries } from "../queries/project";
@@ -12,11 +13,13 @@ import { getProjectPath } from "../routes/paths";
 import type { Project } from "../types/project";
 import { formatDateTime } from "../utils/formatDate";
 
+const SKELETON_CARD_COUNT = 4;
+
 export default function ProjectsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [modal, setModal] = useState<ProjectModalEntry | null>(null);
-  const { data: projects, error, refetch } = useQuery(projectQueries.list());
+  const { data: projects, isPending, error, refetch } = useQuery(projectQueries.list());
   const [dismissedError, setDismissedError] = useState<Error | null>(null);
 
   function refreshProjects() {
@@ -63,6 +66,17 @@ export default function ProjectsPage() {
           onClose={() => setDismissedError(error)}
           className="col-span-full"
         />
+      )}
+      {isPending && (
+        <div
+          role="status"
+          className="col-span-full grid grid-cols-1 gap-(--gap-xlarge) sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <span className="sr-only">프로젝트 목록을 불러오고 있어요.</span>
+          {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
+            <ProjectCardSkeleton key={index} />
+          ))}
+        </div>
       )}
       {projects && projects.length === 0 && (
         <p data-clarity-unmask="true" className="col-span-full flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
