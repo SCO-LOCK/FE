@@ -1,7 +1,9 @@
 import { Fragment } from "react";
 import Divider from "./Divider";
+import Skeleton from "./Skeleton";
 
 const MAX_TITLE_LENGTH = 30;
+const SKELETON_ROW_COUNT = 3;
 
 const GRID =
   "grid grid-cols-12 items-center gap-x-(--gap-xlarge) px-(--padding-large)";
@@ -28,6 +30,7 @@ export interface RequestTableRow {
 
 interface RequestTableProps {
   rows: RequestTableRow[];
+  isPending?: boolean;
   onRowClick?: (requestId: number) => void;
   className?: string;
 }
@@ -41,6 +44,7 @@ function truncate(text: string) {
 
 export default function RequestTable({
   rows,
+  isPending = false,
   onRowClick,
   className = "",
 }: RequestTableProps) {
@@ -56,7 +60,30 @@ export default function RequestTable({
         <span className={COLUMN.status}>상태</span>
       </div>
 
-      {rows.length === 0 ? (
+      {isPending ? (
+        <div role="status">
+          <span className="sr-only">요청 내역을 불러오고 있어요.</span>
+          {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
+            <Fragment key={index}>
+              {index > 0 && <Divider />}
+              <div className={`${GRID} type-body-medium py-(--padding-xlarge)`}>
+                <div className={COLUMN.title}>
+                  <Skeleton className="h-[1lh] w-3/4" />
+                </div>
+                <div className={COLUMN.date}>
+                  <Skeleton className="h-[1lh] w-full" />
+                </div>
+                <div className={COLUMN.time}>
+                  <Skeleton className="h-[1lh] w-12" />
+                </div>
+                <div className={COLUMN.status}>
+                  <Skeleton className="h-[1lh] w-16" />
+                </div>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
         <p data-clarity-unmask="true" className="flex h-36 items-center justify-center text-center type-body-medium text-fg-neutral-tertiary">
           아직 등록된 요청사항이 없어요.
         </p>

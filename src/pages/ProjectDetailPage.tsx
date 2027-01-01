@@ -6,6 +6,7 @@ import ArrowLineIcon from "../assets/icons/ArrowLineIcon";
 import ActionButton from "../components/common/ActionButton";
 import IconTextButton from "../components/common/IconTextButton";
 import RequestTable from "../components/common/RequestTable";
+import Skeleton from "../components/common/Skeleton";
 import Snackbar from "../components/common/Snackbar";
 import { projectQueries } from "../queries/project";
 import { parseRouteId, PATHS } from "../routes/paths";
@@ -17,7 +18,7 @@ interface ProjectRequestsProps {
 
 function ProjectRequests({ projectId }: ProjectRequestsProps) {
   const navigate = useNavigate();
-  const { data: requests, error, refetch } = useQuery(projectQueries.requests(projectId));
+  const { data: requests, isPending, error, refetch } = useQuery(projectQueries.requests(projectId));
   const [dismissedError, setDismissedError] = useState<Error | null>(null);
 
   function handleRowClick(requestId: number) {
@@ -53,7 +54,9 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
           onClose={() => setDismissedError(error)}
         />
       )}
-      {rows && <RequestTable rows={rows} onRowClick={handleRowClick} />}
+      {(isPending || rows) && (
+        <RequestTable rows={rows ?? []} isPending={isPending} onRowClick={handleRowClick} />
+      )}
     </div>
   );
 }
@@ -64,7 +67,7 @@ interface ProjectDetailContentProps {
 
 function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   const navigate = useNavigate();
-  const { data: project, error, refetch } = useQuery(projectQueries.detail(projectId));
+  const { data: project, isPending, error, refetch } = useQuery(projectQueries.detail(projectId));
   const [dismissedError, setDismissedError] = useState<Error | null>(null);
   const requestPath = `${PATHS.request}?projectId=${projectId}`;
 
@@ -86,6 +89,12 @@ function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
 
         <div className="flex w-full flex-wrap items-center gap-(--gap-large)">
           <div data-clarity-mask="true" className="flex min-w-0 flex-1 flex-wrap items-end gap-x-(--gap-large)">
+            {isPending && (
+              <div role="status" className="w-full">
+                <span className="sr-only">프로젝트 정보를 불러오고 있어요.</span>
+                <Skeleton className="h-[1lh] w-60 type-heading-primary" />
+              </div>
+            )}
             {project && (
               <>
                 <h1 className="min-w-0 wrap-break-word type-heading-primary text-fg-neutral-primary">
