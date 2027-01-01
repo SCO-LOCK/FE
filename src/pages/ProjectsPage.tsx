@@ -15,6 +15,9 @@ import { formatDateTime } from "../utils/formatDate";
 
 const SKELETON_CARD_COUNT = 4;
 
+const PROJECT_GRID =
+  "col-span-full grid grid-cols-1 gap-(--gap-xlarge) sm:grid-cols-2 lg:grid-cols-4";
+
 export default function ProjectsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -68,10 +71,7 @@ export default function ProjectsPage() {
         />
       )}
       {isPending && (
-        <div
-          role="status"
-          className="col-span-full grid grid-cols-1 gap-(--gap-xlarge) sm:grid-cols-2 lg:grid-cols-4"
-        >
+        <div role="status" className={PROJECT_GRID}>
           <span className="sr-only">프로젝트 목록을 불러오고 있어요.</span>
           {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
             <ProjectCardSkeleton key={index} />
@@ -84,10 +84,7 @@ export default function ProjectsPage() {
         </p>
       )}
       {projects && projects.length > 0 && (
-        <ul
-          data-clarity-mask="true"
-          className="col-span-full grid grid-cols-1 gap-(--gap-xlarge) sm:grid-cols-2 lg:grid-cols-4"
-        >
+        <ul data-clarity-mask="true" className={PROJECT_GRID}>
           {projects.map((project) => {
             const isDraft = project.criteriaVersionStatus === "DRAFT";
 
