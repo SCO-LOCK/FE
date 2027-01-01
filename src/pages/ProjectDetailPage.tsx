@@ -1,16 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { ApiError } from "../apis/apiClient";
-import { getClientRequests } from "../apis/requestAnalysis";
 import ArrowLineIcon from "../assets/icons/ArrowLineIcon";
 import ActionButton from "../components/common/ActionButton";
 import IconTextButton from "../components/common/IconTextButton";
 import RequestTable from "../components/common/RequestTable";
+import Skeleton from "../components/common/Skeleton";
 import Snackbar from "../components/common/Snackbar";
 import { projectQueries } from "../queries/project";
 import { parseRouteId, PATHS } from "../routes/paths";
-import type { ClientRequestSummary } from "../types/clientRequest";
 import { formatShortDate, formatTime } from "../utils/formatDate";
 
 interface ProjectRequestsProps {
@@ -19,31 +18,8 @@ interface ProjectRequestsProps {
 
 function ProjectRequests({ projectId }: ProjectRequestsProps) {
   const navigate = useNavigate();
-  const [requests, setRequests] = useState<ClientRequestSummary[] | null>(null);
-  const [requestError, setRequestError] = useState("");
-  const [requestRevision, setRequestRevision] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    async function loadRequests() {
-      try {
-        const result = await getClientRequests(projectId, signal);
-        if (signal.aborted) return;
-
-        setRequests(result);
-      } catch (error) {
-        if (!signal.aborted) {
-          setRequestError(error instanceof ApiError ? error.message : "요청 내역을 불러오지 못했어요.");
-        }
-      }
-    }
-
-    void loadRequests();
-
-    return () => controller.abort();
-  }, [projectId, requestRevision]);
+  const { data: requests, isPending, error, refetch } = useQuery(projectQueries.requests(projectId));
+  const [dismissedError, setDismissedError] = useState<Error | null>(null);
 
   function handleRowClick(requestId: number) {
     const request = requests?.find((item) => item.requestId === requestId);
@@ -56,23 +32,7 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
     navigate(`${PATHS.request}?projectId=${projectId}`);
   }
 
-  if (requestError) {
-    return (
-      <Snackbar
-        message={requestError}
-        maskMessageInClarity
-        onRetry={() => {
-          setRequestError("");
-          setRequestRevision((revision) => revision + 1);
-        }}
-        onClose={() => setRequestError("")}
-      />
-    );
-  }
-
-  if (!requests) return null;
-
-  const rows = requests.map((request) => ({
+  const rows = requests?.map((request) => ({
     requestId: request.requestId,
     title: request.requestText,
     date: formatShortDate(request.createdAt),
@@ -81,7 +41,24 @@ function ProjectRequests({ projectId }: ProjectRequestsProps) {
     status: request.analysisStatus === "COMPLETED" ? ("done" as const) : ("before" as const),
   }));
 
-  return <RequestTable rows={rows} onRowClick={handleRowClick} />;
+  return (
+    <div className="flex flex-col gap-y-12">
+      {error && error !== dismissedError && (
+        <Snackbar
+          message={error instanceof ApiError ? error.message : "요청 내역을 불러오지 못했어요."}
+          maskMessageInClarity
+          onRetry={() => {
+            setDismissedError(error);
+            void refetch();
+          }}
+          onClose={() => setDismissedError(error)}
+        />
+      )}
+      {(isPending || rows) && (
+        <RequestTable rows={rows ?? []} isPending={isPending} onRowClick={handleRowClick} />
+      )}
+    </div>
+  );
 }
 
 interface ProjectDetailContentProps {
@@ -90,7 +67,7 @@ interface ProjectDetailContentProps {
 
 function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   const navigate = useNavigate();
-  const { data: project, error, refetch } = useQuery(projectQueries.detail(projectId));
+  const { data: project, isPending, error, refetch } = useQuery(projectQueries.detail(projectId));
   const [dismissedError, setDismissedError] = useState<Error | null>(null);
   const requestPath = `${PATHS.request}?projectId=${projectId}`;
 
@@ -112,6 +89,12 @@ function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
 
         <div className="flex w-full flex-wrap items-center gap-(--gap-large)">
           <div data-clarity-mask="true" className="flex min-w-0 flex-1 flex-wrap items-end gap-x-(--gap-large)">
+            {isPending && (
+              <div role="status" className="w-full">
+                <span className="sr-only">프로젝트 정보를 불러오고 있어요.</span>
+                <Skeleton className="h-[1lh] w-60 type-heading-primary" />
+              </div>
+            )}
             {project && (
               <>
                 <h1 className="min-w-0 wrap-break-word type-heading-primary text-fg-neutral-primary">

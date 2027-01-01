@@ -31,14 +31,12 @@ interface ProjectModalFlowProps {
   entry: ProjectModalEntry;
   onClose: () => void;
   onExtractionComplete?: () => void;
-  onCriteriaConfirmed?: () => void;
 }
 
 export default function ProjectModalFlow({
   entry,
   onClose,
   onExtractionComplete,
-  onCriteriaConfirmed,
 }: ProjectModalFlowProps) {
   const [state, setState] = useState<ProjectModalStep>(() =>
     entry.mode === "create"
@@ -187,10 +185,7 @@ export default function ProjectModalFlow({
             value: item.content,
           }))}
           onClose={onClose}
-          onConfirmed={() => {
-            onCriteriaConfirmed?.();
-            onClose();
-          }}
+          onConfirmed={onClose}
         />
       );
     }
